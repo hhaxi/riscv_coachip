@@ -4,18 +4,12 @@
 
 module riscv(
     input clk,
-    input rst,
-    output reg trap,
-    output reg [2:0] trap_cause
+    input rst
 );
 
-    wire RFWrite_raw, DMCtrl_raw, PCWrite_raw, IRWrite_raw, InsMemRW_raw, ExtSel, zero, ALUSrcA;
+    wire RFWrite, DMCtrl, PCWrite, IRWrite, InsMemRW, ExtSel, zero, ALUSrcA;
     wire [1:0] ALUSrcB, NPCOp, WDSel, RegSel;
     wire [3:0] ALUOp;
-    wire MemAccess_raw, IllegalInstr_raw;
-    wire RFWrite, DMCtrl, PCWrite, IRWrite, InsMemRW, DMEnable;
-    wire trap_req, instr_addr_misaligned, data_addr_misaligned, trap_block;
-    wire [2:0] trap_cause_next;
 
     wire [6:0]  opcode;
     wire [2:0]  Funct3;
@@ -49,10 +43,9 @@ module riscv(
 
     ControlUnit U_ControlUnit(
         .clk(clk), .rst(rst), .zero(zero), .opcode(opcode), .Funct7(Funct7), .Funct3(Funct3),
-        .PCWrite(PCWrite_raw), .InsMemRW(InsMemRW_raw), .IRWrite(IRWrite_raw), .RFWrite(RFWrite_raw),
-        .DMCtrl(DMCtrl_raw), .ExtSel(ExtSel), .ALUSrcA(ALUSrcA), .ALUSrcB(ALUSrcB),
-        .RegSel(RegSel), .NPCOp(NPCOp), .WDSel(WDSel), .ALUOp(ALUOp),
-        .MemAccess(MemAccess_raw), .IllegalInstr(IllegalInstr_raw)
+        .PCWrite(PCWrite), .InsMemRW(InsMemRW), .IRWrite(IRWrite), .RFWrite(RFWrite),
+        .DMCtrl(DMCtrl), .ExtSel(ExtSel), .ALUSrcA(ALUSrcA), .ALUSrcB(ALUSrcB),
+        .RegSel(RegSel), .NPCOp(NPCOp), .WDSel(WDSel), .ALUOp(ALUOp)
     );
 
     PC U_PC(
@@ -107,38 +100,9 @@ module riscv(
     Flopr U_ALUOut(.clk(clk), .rst(rst), .in_data(ALU_result), .out_data(ALU_result_r));
 
     DM U_DM(
-        .Addr(ALU_result_r[11:2]), .WD(RD2_r), .clk(clk), .DMEnable(DMEnable), .DMCtrl(DMCtrl), .RD(RD)
+        .Addr(ALU_result_r[11:2]), .WD(RD2_r), .clk(clk), .DMCtrl(DMCtrl), .RD(RD)
     );
 
     assign DR_out = RD;
-
-    assign instr_addr_misaligned = PCWrite_raw && (NPC[1:0] != 2'b00);
-    assign data_addr_misaligned = MemAccess_raw && (ALU_result_r[1:0] != 2'b00);
-    assign trap_cause_next =
-        IllegalInstr_raw ? `TRAP_ILLEGAL :
-        instr_addr_misaligned ? `TRAP_INSTR_MISALIGNED :
-        (data_addr_misaligned && (opcode == `INSTR_LW_OP)) ? `TRAP_LOAD_MISALIGNED :
-        (data_addr_misaligned && (opcode == `INSTR_SW_OP)) ? `TRAP_STORE_MISALIGNED :
-        `TRAP_NONE;
-    assign trap_req = !trap && (trap_cause_next != `TRAP_NONE);
-    assign trap_block = trap || trap_req;
-
-    assign RFWrite  = trap_block ? 1'b0 : RFWrite_raw;
-    assign DMCtrl   = trap_block ? `DMCtrl_RD : DMCtrl_raw;
-    assign PCWrite  = trap_block ? 1'b0 : PCWrite_raw;
-    assign IRWrite  = trap_block ? 1'b0 : IRWrite_raw;
-    assign InsMemRW = trap_block ? 1'b0 : InsMemRW_raw;
-    assign DMEnable = trap_block ? 1'b0 : MemAccess_raw;
-
-    always @(posedge clk or posedge rst) begin
-        if (rst) begin
-            trap <= 1'b0;
-            trap_cause <= `TRAP_NONE;
-        end
-        else if (trap_req) begin
-            trap <= 1'b1;
-            trap_cause <= trap_cause_next;
-        end
-    end
 
 endmodule

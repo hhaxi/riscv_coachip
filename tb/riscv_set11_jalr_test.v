@@ -30,7 +30,6 @@ module riscv_set11_jalr_test;
         check_reg(4, 32'd7);
         check_reg(5, 32'd8);
         check_reg(6, 32'd15);
-        check_trap(1'b0, `TRAP_NONE);
 
         if (fail) begin
             $display("SET11 JALR FAILED");

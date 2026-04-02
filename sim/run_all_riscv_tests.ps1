@@ -13,10 +13,7 @@ $tests = @(
     "riscv_set08_jal_test",
     "riscv_set09_loop_test",
     "riscv_set10_fullmix_test",
-    "riscv_set11_jalr_test",
-    "riscv_set12_illegal_instr_test",
-    "riscv_set13_misaligned_jump_test",
-    "riscv_set14_misaligned_store_test"
+    "riscv_set11_jalr_test"
 )
 
 $failed = @()
