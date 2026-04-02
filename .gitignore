@@ -1,0 +1,26 @@
+# Simulation outputs
+sim/*.log
+sim/*.vvp
+sim/*.vcd
+sim/*.vpd
+sim/*.fsdb
+sim/*.key
+sim/*.tmp
+sim/simv*
+sim/csrc*
+sim/novas.fsdb*
+sim/verdiLog
+sim/stack.info*
+
+# Generic EDA / waveform artifacts
+*.vcd
+*.vvp
+*.vpd
+*.fsdb
+*.key
+
+# OS / editor clutter
+Thumbs.db
+.DS_Store
+*.swp
+*.swo
