@@ -1,9 +1,10 @@
 `include "ctrl_signal_def.v"
 `include "instruction_def.v"
-module NPC(NPCOp, Offset12, Offset20, PC, rs, PCA4, NPC);
+module NPC(NPCOp, Offset12, Offset20, ImmJalr, PC, rs, PCA4, NPC);
     input [1:0] NPCOp;
     input [12:1] Offset12;
     input [20:1] Offset20;
+    input [31:0] ImmJalr;
     input [31:0] PC, rs;
     output reg [31:0] PCA4, NPC;
 
@@ -17,7 +18,7 @@ module NPC(NPCOp, Offset12, Offset20, PC, rs, PCA4, NPC);
         case(NPCOp)
             `NPC_PC       : NPC = PC + 4;
             `NPC_Offset12 : NPC = $signed({1'b0, PC}) + $signed(Offset13);
-            `NPC_rs       : NPC = rs;
+            `NPC_rs       : NPC = (rs + ImmJalr) & 32'hffff_fffe;
             `NPC_Offset20 : NPC = $signed({1'b0, PC}) + $signed(Offset21);
         endcase
         PCA4 = PC + 4;

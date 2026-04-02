@@ -1,4 +1,5 @@
 `include "instruction_def.v"
+`include "ctrl_signal_def.v"
 
 localparam [31:0] TEST_NOP = 32'h0000_0013;
 
@@ -100,6 +101,21 @@ task check_mem;
     begin
         if (dut.U_DM.memory[idx] !== expected) begin
             $display("FAIL: mem[%0d] expected 0x%08x, got 0x%08x", idx, expected, dut.U_DM.memory[idx]);
+            fail = 1'b1;
+        end
+    end
+endtask
+
+task check_trap;
+    input expected_trap;
+    input [2:0] expected_cause;
+    begin
+        if (dut.trap !== expected_trap) begin
+            $display("FAIL: trap expected %0d, got %0d", expected_trap, dut.trap);
+            fail = 1'b1;
+        end
+        if (dut.trap_cause !== expected_cause) begin
+            $display("FAIL: trap_cause expected 0x%0x, got 0x%0x", expected_cause, dut.trap_cause);
             fail = 1'b1;
         end
     end

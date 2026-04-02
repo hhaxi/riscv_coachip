@@ -43,3 +43,10 @@
 // DM control signal
 `define DMCtrl_RD 1'b0
 `define DMCtrl_WR 1'b1
+
+// Trap cause
+`define TRAP_NONE             3'b000
+`define TRAP_ILLEGAL          3'b001
+`define TRAP_INSTR_MISALIGNED 3'b010
+`define TRAP_LOAD_MISALIGNED  3'b011
+`define TRAP_STORE_MISALIGNED 3'b100

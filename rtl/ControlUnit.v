@@ -20,7 +20,9 @@ module ControlUnit(
     output reg [1:0] RegSel,
     output reg [1:0] NPCOp,
     output reg [1:0] WDSel,
-    output reg [3:0] ALUOp
+    output reg [3:0] ALUOp,
+    output reg MemAccess,
+    output reg IllegalInstr
 );
 
     parameter FETCH     = 3'd0;
@@ -94,6 +96,8 @@ module ControlUnit(
         NPCOp    = `NPC_PC;
         WDSel    = `WDSel_FromALU;
         ALUOp    = `ALUOp_ADD;
+        MemAccess = 1'b0;
+        IllegalInstr = 1'b0;
 
         case (state)
             FETCH: begin
@@ -101,6 +105,19 @@ module ControlUnit(
                 IRWrite  = 1'b1;
             end
             DECODE: begin
+                case (opcode)
+                    `INSTR_RTYPE_OP,
+                    `INSTR_ITYPE_OP,
+                    `INSTR_LW_OP,
+                    `INSTR_SW_OP,
+                    `INSTR_BTYPE_OP,
+                    `INSTR_JAL_OP,
+                    `INSTR_JALR_OP: begin
+                    end
+                    default: begin
+                        IllegalInstr = 1'b1;
+                    end
+                endcase
             end
             EXECUTE: begin
                 case (opcode)
@@ -115,7 +132,10 @@ module ControlUnit(
                             `INSTR_SLL_FUNCT: ALUOp = `ALUOp_SLL;
                             `INSTR_SRL_FUNCT: ALUOp = `ALUOp_SRL;
                             `INSTR_SRA_FUNCT: ALUOp = `ALUOp_SRA;
-                            default:          ALUOp = `ALUOp_ADD;
+                            default: begin
+                                ALUOp = `ALUOp_ADD;
+                                IllegalInstr = 1'b1;
+                            end
                         endcase
                     end
                     `INSTR_ITYPE_OP: begin
@@ -124,17 +144,30 @@ module ControlUnit(
                         case (Funct3)
                             `INSTR_ADDI_FUNCT: ALUOp = `ALUOp_ADD;
                             `INSTR_ORI_FUNCT:  ALUOp = `ALUOp_OR;
-                            default:           ALUOp = `ALUOp_ADD;
+                            default: begin
+                                ALUOp = `ALUOp_ADD;
+                                IllegalInstr = 1'b1;
+                            end
                         endcase
                     end
                     `INSTR_LW_OP: begin
-                        ALUSrcB = `ALUSrcB_Imm;
-                        ExtSel  = `ExtSel_SIGNED;
-                        ALUOp   = `ALUOp_ADD;
+                        if (Funct3 == 3'b010) begin
+                            ALUSrcB = `ALUSrcB_Imm;
+                            ExtSel  = `ExtSel_SIGNED;
+                            ALUOp   = `ALUOp_ADD;
+                        end
+                        else begin
+                            IllegalInstr = 1'b1;
+                        end
                     end
                     `INSTR_SW_OP: begin
-                        ALUSrcB = `ALUSrcB_Offset;
-                        ALUOp   = `ALUOp_ADD;
+                        if (Funct3 == 3'b010) begin
+                            ALUSrcB = `ALUSrcB_Offset;
+                            ALUOp   = `ALUOp_ADD;
+                        end
+                        else begin
+                            IllegalInstr = 1'b1;
+                        end
                     end
                     default: begin
                     end
@@ -143,9 +176,11 @@ module ControlUnit(
             MEMORY: begin
                 case (opcode)
                     `INSTR_LW_OP: begin
+                        MemAccess = 1'b1;
                         DMCtrl = `DMCtrl_RD;
                     end
                     `INSTR_SW_OP: begin
+                        MemAccess = 1'b1;
                         DMCtrl  = `DMCtrl_WR;
                         NPCOp   = `NPC_PC;
                         PCWrite = 1'b1;
@@ -196,7 +231,7 @@ module ControlUnit(
                         end
                     end
                     default: begin
-                        NPCOp = `NPC_PC;
+                        IllegalInstr = 1'b1;
                     end
                 endcase
             end
@@ -210,7 +245,12 @@ module ControlUnit(
                         NPCOp = `NPC_Offset20;
                     end
                     `INSTR_JALR_OP: begin
-                        NPCOp = `NPC_rs;
+                        if (Funct3 == 3'b000) begin
+                            NPCOp = `NPC_rs;
+                        end
+                        else begin
+                            IllegalInstr = 1'b1;
+                        end
                     end
                     default: begin
                         NPCOp = `NPC_PC;
