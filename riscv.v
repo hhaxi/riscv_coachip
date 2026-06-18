@@ -1,5 +1,8 @@
 `timescale 1ns / 1ps
 
+`ifndef RISCV_CTRL_SIGNAL_DEF_V
+`define RISCV_CTRL_SIGNAL_DEF_V
+
 // NPC control signal
 `define NPC_PC       2'b00
 `define NPC_Offset12 2'b01
@@ -20,16 +23,16 @@
 `define ExtSel_ZERO   1'b0
 `define ExtSel_SIGNED 1'b1
 
-// ALU control signal
-`define ALUOp_ADD  4'b0000  // 加
-`define ALUOp_SUB  4'b0001  // 减
-`define ALUOp_AND  4'b0010  // 与
-`define ALUOp_OR   4'b0011  // 或
-`define ALUOp_XOR  4'b0100  // 异或
-`define ALUOp_SRA  4'b0111  // 算术右移
-`define ALUOp_SLL  4'b1000  // 逻辑左移
-`define ALUOp_SRL  4'b1001  // 逻辑右移
-`define ALUOp_BR   4'b1010  // 分支判断
+// ALU operation codes
+`define ALUOp_ADD  4'b0000
+`define ALUOp_SUB  4'b0001
+`define ALUOp_AND  4'b0010
+`define ALUOp_OR   4'b0011
+`define ALUOp_XOR  4'b0100
+`define ALUOp_SRA  4'b0111
+`define ALUOp_SLL  4'b1000
+`define ALUOp_SRL  4'b1001
+`define ALUOp_BR   4'b1010
 
 `define ALUCtrl_ADD 9'b000000001
 `define ALUCtrl_SUB 9'b000000010
@@ -56,16 +59,21 @@
 `define DMCtrl_RD 1'b0
 `define DMCtrl_WR 1'b1
 
-// OPCODE 定义
-`define INSTR_RTYPE_OP  7'b0110011 // R型指令
-`define INSTR_ITYPE_OP  7'b0010011 // I型指令
-`define INSTR_BTYPE_OP  7'b1100011 // B型指令
-`define INSTR_LW_OP     7'b0000011 // LW
-`define INSTR_SW_OP     7'b0100011 // SW
-`define INSTR_JAL_OP    7'b1101111 // JAL
-`define INSTR_JALR_OP   7'b1100111 // JALR
+`endif
 
-// R型 Funct 定义 (部分为 10位拼接)
+`ifndef RISCV_INSTRUCTION_DEF_V
+`define RISCV_INSTRUCTION_DEF_V
+
+// Opcode definitions
+`define INSTR_RTYPE_OP  7'b0110011
+`define INSTR_ITYPE_OP  7'b0010011
+`define INSTR_BTYPE_OP  7'b1100011
+`define INSTR_LW_OP     7'b0000011
+`define INSTR_SW_OP     7'b0100011
+`define INSTR_JAL_OP    7'b1101111
+`define INSTR_JALR_OP   7'b1100111
+
+// R-type funct definitions
 `define INSTR_ADD_FUNCT  10'b0000000_000
 `define INSTR_SUB_FUNCT  10'b0100000_000
 `define INSTR_AND_FUNCT  10'b0000000_111
@@ -75,20 +83,23 @@
 `define INSTR_SRL_FUNCT  10'b0000000_101
 `define INSTR_SRA_FUNCT  10'b0100000_101
 
-// B型 Funct3 定义
+// B-type funct3 definitions
 `define INSTR_BEQ_FUNCT  3'b000
 `define INSTR_BNE_FUNCT  3'b001
 
-// I型 Funct3 定义
+// I-type funct3 definitions
 `define INSTR_ADDI_FUNCT 3'b000
 `define INSTR_ORI_FUNCT  3'b110
+
+`endif
+
 
 module riscv(
     input clk,
     input rst
 );
 
-    wire RFWrite, DMCtrl, PCWrite, IRWrite, InsMemRW, ExtSel, ALUSrcA;
+    wire RFWrite, DMCtrl, PCWrite, IRWrite, InsMemRW, ExtSel, zero, ALUSrcA;
     wire [1:0] ALUSrcB, NPCOp, WDSel, RegSel;
     wire [3:0] ALUOp;
     wire [8:0] ALUCtrl;
@@ -149,10 +160,12 @@ module riscv(
     wire idex_pipe_en;
     wire exmem_pipe_en;
 
+
+
     ControlUnit U_ControlUnit(
         .clk(clk),
         .rst(rst),
-        .zero(1'b0),
+        .zero(zero),
         .opcode(opcode),
         .Funct7(Funct7),
         .Funct3(Funct3),
@@ -236,7 +249,7 @@ module riscv(
         .PC(PC),
         .PCA4(PCA4),
         .NPC(NPC),
-        .zero(1'b0),
+        .zero(zero),
         .idex_PC(idex_PC),
         .idex_PCA4(idex_PCA4),
         .idex_Offset(idex_Offset),
@@ -465,14 +478,14 @@ module riscv(
     MUX_2to1_A U_MUX_2to1_A(
         .X(ForwardValueA),
         .Y(32'h0),
-        .control(1'b0),
+        .control(ALUSrcA),
         .out(A)
     );
 
     MUX_3to1_B U_MUX_3to1_B(
         .X(ForwardValueB),
         .Y(Imm32),
-        .Z(Offset),   //这两个信号不能用，因为要的是id/ex寄存器中的值，而不是立即数生成模块的输出
+        .Z(Offset),
         .control(ALUSrcB),
         .out(B),
         .PipeImm32(idex_Imm32),
@@ -485,7 +498,7 @@ module riscv(
         .B(B),
         .ALUOp(ALUOp),
         .ALUCtrl(ALUCtrl),
-        .zero(),
+        .zero(zero),
         .ALU_result(ALU_result),
         .Addr_result(Addr_result)
     );
@@ -582,7 +595,9 @@ module riscv(
 
 endmodule
 
-//ID部分的译码，冲突信号生成，以及各阶段需要的信号生成
+//ID閮ㄥ垎鐨勮瘧鐮侊紝鍐茬獊淇″彿鐢熸垚锛屼互鍙婂悇闃舵闇€瑕佺殑淇″彿鐢熸垚
+
+
 module ControlUnit(
     input rst,
     input clk,
@@ -673,11 +688,11 @@ module ControlUnit(
 
     assign wb_hold_en = memwb_valid || wb_hold_valid;
 
-    //门控时钟信号
+    //闂ㄦ帶鏃堕挓淇″彿
     assign idex_pipe_en = PipeFlushIDEX || ifid_valid || idex_valid;
     assign exmem_pipe_en = idex_valid || exmem_valid;
 
-//给wb阶段写入寄存器的信号打一拍，以解决时序路径过长的问题
+//缁檞b闃舵鍐欏叆瀵勫瓨鍣ㄧ殑淇″彿鎵撲竴鎷嶏紝浠ヨВ鍐虫椂搴忚矾寰勮繃闀跨殑闂
     always @(posedge clk or posedge rst) begin
         if (rst) begin
             wb_hold_valid <= 1'b0;
@@ -694,7 +709,7 @@ module ControlUnit(
     end
 
 
-    //id阶段译码逻辑
+    //id闃舵璇戠爜閫昏緫
     always @(*) begin
         d_RFWrite = 1'b0;
         d_DMCtrl = `DMCtrl_RD;
@@ -814,7 +829,7 @@ module ControlUnit(
                             ((id_uses_rs1 && (rs1_curr == idex_WR_in)) ||
                              (id_uses_rs2 && (rs2_curr == idex_WR_in)));
 
-        stall = (load_use_stall || exmem_load_use_stall || branch_data_stall) && !PipeRedirect;//stall和PipeRedirect不能同时发生，优先级PipeRedirect
+        stall = (load_use_stall || exmem_load_use_stall || branch_data_stall) && !PipeRedirect;//stall鍜孭ipeRedirect涓嶈兘鍚屾椂鍙戠敓锛屼紭鍏堢骇PipeRedirect
 
         PCWrite = !stall;
         InsMemRW = 1'b1;
@@ -842,32 +857,37 @@ module ControlUnit(
         exmem_forward_value = (exmem_WDSel_in == `WDSel_FromPC) ? exmem_PCA4_in : exmem_ALU_in;
     end
 
-// Forward from stages with ready writeback data.
+// Forwarding is allowed only from valid writers to non-x0 destinations.
+// EX/MEM load data is not ready yet, so loads are intentionally excluded here.
 wire exmem_can_fwd = exmem_valid && exmem_RFWrite_in && (exmem_WR_in != 5'b0) &&
-                      (exmem_WDSel_in != `WDSel_FromMEM);
+                     (exmem_WDSel_in != `WDSel_FromMEM);
 wire memwb_can_fwd = memwb_valid && memwb_RFWrite_in && (memwb_WR_in != 5'b0);
 wire wb_hold_can_fwd = wb_hold_valid && wb_hold_RFWrite && (wb_hold_WR != 5'b0);
 
-wire match_ex_rs1_exmem = exmem_can_fwd && (exmem_WR_in == idex_rs1_in);
-wire match_ex_rs1_memwb = memwb_can_fwd && (memwb_WR_in == idex_rs1_in);
-wire match_ex_rs1_wb    = wb_hold_can_fwd && (wb_hold_WR == idex_rs1_in);
+wire match_ex_rs1_exmem = exmem_can_fwd   && (exmem_WR_in == idex_rs1_in);
+wire match_ex_rs1_memwb = memwb_can_fwd   && (memwb_WR_in == idex_rs1_in);
+wire match_ex_rs1_wb    = wb_hold_can_fwd && (wb_hold_WR  == idex_rs1_in);
 
-wire match_ex_rs2_exmem = exmem_can_fwd && (exmem_WR_in == idex_rs2_in);
-wire match_ex_rs2_memwb = memwb_can_fwd && (memwb_WR_in == idex_rs2_in);
-wire match_ex_rs2_wb    = wb_hold_can_fwd && (wb_hold_WR == idex_rs2_in);
+wire match_ex_rs2_exmem = exmem_can_fwd   && (exmem_WR_in == idex_rs2_in);
+wire match_ex_rs2_memwb = memwb_can_fwd   && (memwb_WR_in == idex_rs2_in);
+wire match_ex_rs2_wb    = wb_hold_can_fwd && (wb_hold_WR  == idex_rs2_in);
 
+
+// EX 闃舵 ALU A鍙?鍓嶉€掓帶鍒朵笌鏁版嵁
 assign ForwardValueA   = match_ex_rs1_exmem ? exmem_forward_value :
                          match_ex_rs1_memwb ? memwb_value_in      :
                          match_ex_rs1_wb    ? WBHoldValue         :
                                               idex_RD1_in;
 
-// EX 阶段 ALU B口 前递控制与数据
+// EX 闃舵 ALU B鍙?鍓嶉€掓帶鍒朵笌鏁版嵁
 assign ForwardValueB   = match_ex_rs2_exmem ? exmem_forward_value :
                          match_ex_rs2_memwb ? memwb_value_in      :
                          match_ex_rs2_wb    ? WBHoldValue         :
                                               idex_RD2_in;
                                       
 endmodule
+
+
 
 module ALU(A, B, ALUOp, ALUCtrl, zero, ALU_result, Addr_result);
     input signed [31:0] A;
@@ -882,7 +902,7 @@ module ALU(A, B, ALUOp, ALUCtrl, zero, ALU_result, Addr_result);
     assign Addr_result = A + B;
 
     always @(*) begin
-        case (1'b1) // synopsys parallel_case
+        case (1'b1)
             ALUCtrl[0]: ALU_result = A + B;
             ALUCtrl[1]: ALU_result = A - B;
             ALUCtrl[2]: ALU_result = A & B;
@@ -897,7 +917,9 @@ module ALU(A, B, ALUOp, ALUCtrl, zero, ALU_result, Addr_result);
     end
 endmodule
 
-//承担MEM/WB寄存器的功能
+//鎵挎媴MEM/WB瀵勫瓨鍣ㄧ殑鍔熻兘
+
+
 module DM(
     Addr,
     ExAddr,
@@ -1003,19 +1025,22 @@ module DM(
     );
 endmodule
 
+
+
 module EXT(imm_in, ExtSel, imm_out);
     input [11:0] imm_in;
     input ExtSel;
     output reg [31:0] imm_out;
 
     always @(imm_in or ExtSel) begin
-        case(ExtSel)
-            `ExtSel_ZERO  : imm_out = {20'b0, imm_in[11:0]}; // 零扩展
-            `ExtSel_SIGNED: imm_out = {imm_in[11] ? 20'hfffff : 20'h00000, imm_in[11:0]}; // 符号扩展
-            default: imm_out = 32'b0;
+        case (ExtSel)
+            `ExtSel_ZERO:   imm_out = {20'b0, imm_in[11:0]};
+            `ExtSel_SIGNED: imm_out = {{20{imm_in[11]}}, imm_in[11:0]};
+            default:        imm_out = 32'b0;
         endcase
     end
 endmodule
+
 
 module Flopr(
     input clk,
@@ -1152,6 +1177,8 @@ module Flopr(
     end
 endmodule
 
+
+
 module IM(
     input clk,
     input rst,
@@ -1211,6 +1238,8 @@ module IM(
 endmodule
 
 
+
+
 module IR(
     input [31:0] in_ins,
     input clk,
@@ -1228,14 +1257,14 @@ module IR(
     output [20:1] Offset20,
     output [11:0] Offset
 );
-    localparam [31:0] PIPELINE_NOP = 32'h0000_0013;
+
 
     always @(posedge clk or posedge rst) begin
         if (rst) begin
-            out_ins <= PIPELINE_NOP;
+            out_ins <= 32'h0000_0013;
         end
         else if (PipeFlush) begin
-            out_ins <= PIPELINE_NOP;
+            out_ins <= 32'h0000_0013;
         end
         else if (IRWrite) begin
             out_ins <= in_ins;
@@ -1255,6 +1284,8 @@ module IR(
                                                      Imm12;
 endmodule
 
+
+
 module MUX_2to1_A(
     X,
     Y,
@@ -1270,6 +1301,8 @@ module MUX_2to1_A(
         out = control ? Y : X;
     end
 endmodule
+
+
 
 module MUX_3to1(
     X,
@@ -1299,6 +1332,8 @@ module MUX_3to1(
         endcase
     end
 endmodule
+
+
 
 module MUX_3to1_B(
     X,
@@ -1332,7 +1367,7 @@ module MUX_3to1_B(
     end
 endmodule
 
-//load_memory_data的多路选择器，负责选择最终写回寄存器的数据来源
+
 module MUX_3to1_LMD(
     X,
     Y,
@@ -1357,6 +1392,7 @@ module MUX_3to1_LMD(
         endcase
     end
 endmodule
+
 
 module NPC(
     input clk,
@@ -1429,17 +1465,15 @@ module NPC(
     assign id_offset13_ext = {{19{id_Offset[11]}}, id_Offset, 1'b0};
     assign id_offset21_ext = {{11{id_Offset20[20]}}, id_Offset20, 1'b0};
     assign exmem_forward_value = (exmem_WDSel == `WDSel_FromPC) ? exmem_PCA4 : exmem_ALU;
-    assign id_rs1_value = (exmem_valid && exmem_RFWrite &&
-                           (exmem_WR != 5'b0) &&
+    assign id_rs1_value = (exmem_valid && exmem_RFWrite && (exmem_WR != 5'b0) &&
                            (exmem_WDSel != `WDSel_FromMEM) && (exmem_WR == id_rs1)) ? exmem_forward_value :
-                          (memwb_valid && memwb_RFWrite &&
-                           (memwb_WR != 5'b0) && (memwb_WR == id_rs1)) ? memwb_value :
+                          (memwb_valid && memwb_RFWrite && (memwb_WR != 5'b0) &&
+                           (memwb_WR == id_rs1)) ? memwb_value :
                           id_RD1;
-    assign id_rs2_value = (exmem_valid && exmem_RFWrite &&
-                           (exmem_WR != 5'b0) &&
+    assign id_rs2_value = (exmem_valid && exmem_RFWrite && (exmem_WR != 5'b0) &&
                            (exmem_WDSel != `WDSel_FromMEM) && (exmem_WR == id_rs2)) ? exmem_forward_value :
-                          (memwb_valid && memwb_RFWrite &&
-                           (memwb_WR != 5'b0) && (memwb_WR == id_rs2)) ? memwb_value :
+                          (memwb_valid && memwb_RFWrite && (memwb_WR != 5'b0) &&
+                           (memwb_WR == id_rs2)) ? memwb_value :
                           id_RD2;
 
     assign is_jal_id   = id_valid && !id_branch_stall && (id_opcode == `INSTR_JAL_OP);
@@ -1463,7 +1497,7 @@ module NPC(
                                                    id_PCA4;
 
     assign PipeRedirect    = branch_redirect_id || jal_redirect_id || jalr_redirect_id;
-    assign btb_hit = btb_valid && (PC[11:2] == btb_pc[11:2]);
+    assign btb_hit = btb_valid && (PC == btb_pc);
     assign fetch_predict_taken = btb_hit;
 
     always @(posedge clk or posedge rst) begin
@@ -1490,6 +1524,8 @@ module NPC(
 
 
 endmodule
+
+
 
 module PC(
     input clk,
@@ -1541,6 +1577,8 @@ module PC(
     end
 endmodule
 
+
+
 module RF(
     input  [4:0]  RR1,
     input  [4:0]  RR2,
@@ -1571,3 +1609,4 @@ module RF(
     assign RD2 = (RR2 == 5'b0) ? 32'h0 : register[RR2];
 
 endmodule
+
