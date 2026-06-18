@@ -8,7 +8,7 @@ Use the stage-valid signal first. If `valid` is `0`, that stage is a bubble/NOP 
 
 | Pipeline stage | Valid signal | PC signal | Instruction word | Decoded name |
 | --- | --- | --- | --- | --- |
-| IF request | `dut.PCWrite` | `if_req_pc` | `if_req_inst` | `if_name` |
+| IF request | `dut.PCWrite` | `if_req_pc` (`dut.NPC`, actual IM address) | `if_req_inst` | `if_name` |
 | ID / decode | `dut.ifid_valid` | `id_pc` / `dut.ifid_PC` | `id_inst` / `dut.out_ins` | `id_name` |
 | EX | `dut.idex_valid` | `ex_pc` / `dut.idex_PC` | `ex_inst` | `ex_name` |
 | MEM | `dut.exmem_valid` | `mem_pc` | `mem_inst` | `mem_name` |
@@ -22,6 +22,12 @@ For writeback, also watch:
 | Write register number | `dut.WR` |
 | Write data | `dut.WD` |
 | Register file values | `rf_x00` ... `rf_x31` |
+
+Note: this CPU uses a pre-IF style instruction SRAM request. The IM address is
+driven by `NPC`, not by the currently latched `PC`. After a clock edge, the
+new IF request PC and the instruction that just entered ID are visible at the
+same waveform time, so `if_req_pc` and `id_pc` are intentionally one request
+apart in steady state.
 
 ## code.hex map
 

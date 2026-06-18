@@ -145,8 +145,8 @@ module riscv_codehex_tb;
     assign rf_x30 = dut.U_RF.register[30];
     assign rf_x31 = dut.U_RF.register[31];
 
-    assign if_req_pc   = dut.PC;
-    assign if_req_inst = im_word(dut.PC);
+    assign if_req_pc   = dut.NPC;
+    assign if_req_inst = im_word(dut.NPC);
     assign id_pc       = dut.ifid_PC;
     assign id_inst     = dut.ifid_valid ? dut.out_ins : NOP;
     assign ex_pc       = dut.idex_PC;
