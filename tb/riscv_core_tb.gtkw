@@ -1,0 +1,174 @@
+[*]
+[*] GTKWave save file for riscv_core_tb
+[*]
+[dumpfile] "F:/hust/竞赛/2025集创赛/loong_rtl/rtl/riscv/tb/riscv_core_tb.vcd"
+[timestart] 0
+[size] 1600 900
+[pos] -1 -1
+*-4.000000 0 0 0 0
+[sst_width] 260
+[signals_width] 260
+[treeopen] riscv_core_tb.
+[treeopen] riscv_core_tb.dut.
+
+@c00200
+-00 TB / clock-reset
+@28
+riscv_core_tb.clk
+riscv_core_tb.rst
+@22
+riscv_core_tb.cycle[31:0]
+riscv_core_tb.errors[31:0]
+@1401200
+-00 TB / clock-reset
+
+@c00200
+-01 Fetch / IF
+@28
+riscv_core_tb.dut.PCWrite
+riscv_core_tb.dut.IRWrite
+riscv_core_tb.dut.InsMemRW
+riscv_core_tb.dut.PipeRedirect
+@22
+riscv_core_tb.dut.PC[31:0]
+riscv_core_tb.dut.NPC[31:0]
+riscv_core_tb.dut.in_ins[31:0]
+riscv_core_tb.dut.out_ins[31:0]
+@1401200
+-01 Fetch / IF
+
+@c00200
+-02 IF/ID and Decode
+@28
+riscv_core_tb.dut.ifid_valid
+riscv_core_tb.dut.BranchStall
+riscv_core_tb.dut.PipeFlushIDEX
+@22
+riscv_core_tb.dut.ifid_PC[31:0]
+riscv_core_tb.dut.ifid_PCA4[31:0]
+riscv_core_tb.dut.opcode[6:0]
+riscv_core_tb.dut.Funct3[2:0]
+riscv_core_tb.dut.Funct7[6:0]
+riscv_core_tb.dut.rs1[4:0]
+riscv_core_tb.dut.rs2[4:0]
+riscv_core_tb.dut.rd[4:0]
+riscv_core_tb.dut.Imm32[31:0]
+riscv_core_tb.dut.Offset[11:0]
+riscv_core_tb.dut.Offset20[20:1]
+@1401200
+-02 IF/ID and Decode
+
+@c00200
+-03 ID/EX
+@28
+riscv_core_tb.dut.idex_valid
+riscv_core_tb.dut.idex_pipe_en
+riscv_core_tb.dut.idex_RFWrite
+riscv_core_tb.dut.idex_DMCtrl
+@22
+riscv_core_tb.dut.idex_PC[31:0]
+riscv_core_tb.dut.idex_PCA4[31:0]
+riscv_core_tb.dut.idex_opcode[6:0]
+riscv_core_tb.dut.idex_Funct3[2:0]
+riscv_core_tb.dut.idex_rs1[4:0]
+riscv_core_tb.dut.idex_rs2[4:0]
+riscv_core_tb.dut.idex_WR[4:0]
+riscv_core_tb.dut.idex_ALUCtrl[8:0]
+riscv_core_tb.dut.idex_ALUSrcB[1:0]
+riscv_core_tb.dut.idex_WDSel[1:0]
+@1401200
+-03 ID/EX
+
+@c00200
+-04 Execute / ALU
+@28
+riscv_core_tb.dut.zero
+@22
+riscv_core_tb.dut.A[31:0]
+riscv_core_tb.dut.B[31:0]
+riscv_core_tb.dut.ForwardValueA[31:0]
+riscv_core_tb.dut.ForwardValueB[31:0]
+riscv_core_tb.dut.ALUCtrl[8:0]
+riscv_core_tb.dut.ALU_result[31:0]
+riscv_core_tb.dut.Addr_result[31:0]
+riscv_core_tb.dut.StoreData_ex[31:0]
+@1401200
+-04 Execute / ALU
+
+@c00200
+-05 EX/MEM
+@28
+riscv_core_tb.dut.exmem_valid
+riscv_core_tb.dut.exmem_pipe_en
+riscv_core_tb.dut.exmem_RFWrite
+riscv_core_tb.dut.exmem_DMCtrl
+@22
+riscv_core_tb.dut.ALU_result_r[31:0]
+riscv_core_tb.dut.exmem_store_data[31:0]
+riscv_core_tb.dut.exmem_WR[4:0]
+riscv_core_tb.dut.exmem_WDSel[1:0]
+riscv_core_tb.dut.exmem_PCA4[31:0]
+@1401200
+-05 EX/MEM
+
+@c00200
+-06 MEM/WB and Writeback
+@28
+riscv_core_tb.dut.memwb_valid
+riscv_core_tb.dut.memwb_RFWrite
+riscv_core_tb.dut.RFWrite
+riscv_core_tb.dut.DMCtrl
+@22
+riscv_core_tb.dut.RD[31:0]
+riscv_core_tb.dut.WD[31:0]
+riscv_core_tb.dut.WR[4:0]
+riscv_core_tb.dut.memwb_WR[4:0]
+riscv_core_tb.dut.memwb_WDSel[1:0]
+riscv_core_tb.dut.memwb_ALU_result[31:0]
+riscv_core_tb.dut.memwb_PCA4[31:0]
+@1401200
+-06 MEM/WB and Writeback
+
+@c00200
+-07 GPR x00-x15
+@22
+riscv_core_tb.rf_x00[31:0]
+riscv_core_tb.rf_x01[31:0]
+riscv_core_tb.rf_x02[31:0]
+riscv_core_tb.rf_x03[31:0]
+riscv_core_tb.rf_x04[31:0]
+riscv_core_tb.rf_x05[31:0]
+riscv_core_tb.rf_x06[31:0]
+riscv_core_tb.rf_x07[31:0]
+riscv_core_tb.rf_x08[31:0]
+riscv_core_tb.rf_x09[31:0]
+riscv_core_tb.rf_x10[31:0]
+riscv_core_tb.rf_x11[31:0]
+riscv_core_tb.rf_x12[31:0]
+riscv_core_tb.rf_x13[31:0]
+riscv_core_tb.rf_x14[31:0]
+riscv_core_tb.rf_x15[31:0]
+@1401200
+-07 GPR x00-x15
+
+@c00200
+-08 GPR x16-x31
+@22
+riscv_core_tb.rf_x16[31:0]
+riscv_core_tb.rf_x17[31:0]
+riscv_core_tb.rf_x18[31:0]
+riscv_core_tb.rf_x19[31:0]
+riscv_core_tb.rf_x20[31:0]
+riscv_core_tb.rf_x21[31:0]
+riscv_core_tb.rf_x22[31:0]
+riscv_core_tb.rf_x23[31:0]
+riscv_core_tb.rf_x24[31:0]
+riscv_core_tb.rf_x25[31:0]
+riscv_core_tb.rf_x26[31:0]
+riscv_core_tb.rf_x27[31:0]
+riscv_core_tb.rf_x28[31:0]
+riscv_core_tb.rf_x29[31:0]
+riscv_core_tb.rf_x30[31:0]
+riscv_core_tb.rf_x31[31:0]
+@1401200
+-08 GPR x16-x31
