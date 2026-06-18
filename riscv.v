@@ -595,7 +595,7 @@ module riscv(
 
 endmodule
 
-//ID閮ㄥ垎鐨勮瘧鐮侊紝鍐茬獊淇″彿鐢熸垚锛屼互鍙婂悇闃舵闇€瑕佺殑淇″彿鐢熸垚
+//ID部分的译码，冲突信号生成，以及各阶段需要的信号生成
 
 
 module ControlUnit(
@@ -688,11 +688,11 @@ module ControlUnit(
 
     assign wb_hold_en = memwb_valid || wb_hold_valid;
 
-    //闂ㄦ帶鏃堕挓淇″彿
+    //门控时钟信号
     assign idex_pipe_en = PipeFlushIDEX || ifid_valid || idex_valid;
     assign exmem_pipe_en = idex_valid || exmem_valid;
 
-//缁檞b闃舵鍐欏叆瀵勫瓨鍣ㄧ殑淇″彿鎵撲竴鎷嶏紝浠ヨВ鍐虫椂搴忚矾寰勮繃闀跨殑闂
+//综合WB阶段写入寄存器的信号打一拍，以解决时序路径过长的问题
     always @(posedge clk or posedge rst) begin
         if (rst) begin
             wb_hold_valid <= 1'b0;
@@ -709,7 +709,7 @@ module ControlUnit(
     end
 
 
-    //id闃舵璇戠爜閫昏緫
+    //ID阶段译码逻辑
     always @(*) begin
         d_RFWrite = 1'b0;
         d_DMCtrl = `DMCtrl_RD;
@@ -829,7 +829,7 @@ module ControlUnit(
                             ((id_uses_rs1 && (rs1_curr == idex_WR_in)) ||
                              (id_uses_rs2 && (rs2_curr == idex_WR_in)));
 
-        stall = (load_use_stall || exmem_load_use_stall || branch_data_stall) && !PipeRedirect;//stall鍜孭ipeRedirect涓嶈兘鍚屾椂鍙戠敓锛屼紭鍏堢骇PipeRedirect
+        stall = (load_use_stall || exmem_load_use_stall || branch_data_stall) && !PipeRedirect;//stall和PipeRedirect不能同时发生，优先级PipeRedirect
 
         PCWrite = !stall;
         InsMemRW = 1'b1;
@@ -873,13 +873,13 @@ wire match_ex_rs2_memwb = memwb_can_fwd   && (memwb_WR_in == idex_rs2_in);
 wire match_ex_rs2_wb    = wb_hold_can_fwd && (wb_hold_WR  == idex_rs2_in);
 
 
-// EX 闃舵 ALU A鍙?鍓嶉€掓帶鍒朵笌鏁版嵁
+// EX 阶段 ALU A口前递控制与数据
 assign ForwardValueA   = match_ex_rs1_exmem ? exmem_forward_value :
                          match_ex_rs1_memwb ? memwb_value_in      :
                          match_ex_rs1_wb    ? WBHoldValue         :
                                               idex_RD1_in;
 
-// EX 闃舵 ALU B鍙?鍓嶉€掓帶鍒朵笌鏁版嵁
+// EX 阶段 ALU B口前递控制与数据
 assign ForwardValueB   = match_ex_rs2_exmem ? exmem_forward_value :
                          match_ex_rs2_memwb ? memwb_value_in      :
                          match_ex_rs2_wb    ? WBHoldValue         :
@@ -917,7 +917,7 @@ module ALU(A, B, ALUOp, ALUCtrl, zero, ALU_result, Addr_result);
     end
 endmodule
 
-//鎵挎媴MEM/WB瀵勫瓨鍣ㄧ殑鍔熻兘
+//承担MEM/WB寄存器的功能
 
 
 module DM(
