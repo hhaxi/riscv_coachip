@@ -761,14 +761,15 @@ module riscv_core_tb;
             put_inst(3, lw(5'd3, 5'd1, 0));
             put_inst(4, beq(5'd3, 5'd2, 8));
             put_inst(5, addi(5'd4, 5'd0, 111));
-            put_inst(6, addi(5'd4, 5'd0, 222));
+            put_inst(6, addi(5'd6, 5'd0, 222));
             put_inst(7, nop());
 
             reset_core();
             repeat (18) @(posedge clk);
 
             expect_reg(5'd3, 32'd11);
-            expect_reg(5'd4, 32'd222);
+            expect_reg(5'd4, 32'd0);
+            expect_reg(5'd6, 32'd222);
         end
     endtask
 

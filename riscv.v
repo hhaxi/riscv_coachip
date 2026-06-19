@@ -823,7 +823,14 @@ module ControlUnit(
                          ((id_uses_rs1 && (rs1_curr == idex_WR_in)) ||
                           (id_uses_rs2 && (rs2_curr == idex_WR_in)));
 
-        exmem_load_use_stall = 1'b0;
+        exmem_load_use_stall = ifid_valid &&
+                               id_is_ctrl_flow &&
+                               exmem_valid &&
+                               exmem_RFWrite_in &&
+                               (exmem_WDSel_in == `WDSel_FromMEM) &&
+                               (exmem_WR_in != 5'b0) &&
+                               ((id_uses_rs1 && (rs1_curr == exmem_WR_in)) ||
+                                (id_uses_rs2 && (rs2_curr == exmem_WR_in)));
 
         branch_data_stall = ifid_valid &&
                             id_is_ctrl_flow &&
