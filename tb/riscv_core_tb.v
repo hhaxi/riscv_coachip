@@ -335,6 +335,15 @@ module riscv_core_tb;
         end
     endfunction
 
+    function [31:0] enc_j;
+        input [20:1] imm;
+        input [4:0] rd;
+        input [6:0] opcode;
+        begin
+            enc_j = {imm[20], imm[10:1], imm[11], imm[19:12], rd, opcode};
+        end
+    endfunction
+
     function [31:0] addi;
         input [4:0] rd;
         input [4:0] rs1;
@@ -404,6 +413,14 @@ module riscv_core_tb;
         input integer imm;
         begin
             bne = enc_b(imm[12:1], rs2, rs1, 3'b001, 7'b1100011);
+        end
+    endfunction
+
+    function [31:0] jal;
+        input [4:0] rd;
+        input integer imm;
+        begin
+            jal = enc_j(imm[20:1], rd, 7'b1101111);
         end
     endfunction
 
@@ -714,6 +731,25 @@ module riscv_core_tb;
         end
     endtask
 
+    task test_jal_link_and_flush;
+        begin
+            $display("TEST jal_link_and_flush");
+            clear_memories();
+
+            put_inst(0, jal(5'd5, 8));
+            put_inst(1, addi(5'd6, 5'd0, 111));
+            put_inst(2, addi(5'd7, 5'd0, 222));
+            put_inst(3, nop());
+
+            reset_core();
+            repeat (14) @(posedge clk);
+
+            expect_reg(5'd5, 32'd4);
+            expect_reg(5'd6, 32'd0);
+            expect_reg(5'd7, 32'd222);
+        end
+    endtask
+
     task test_load_to_branch_stalls_until_data_ready;
         begin
             $display("TEST load_to_branch_stalls_until_data_ready");
@@ -789,6 +825,7 @@ module riscv_core_tb;
         test_store_data_forwarding();
         test_branch_forwarding_result();
         test_branch_taken_id_stage_window();
+        test_jal_link_and_flush();
         test_load_to_branch_stalls_until_data_ready();
         test_btfnt_backward_branch_target_cache();
 
