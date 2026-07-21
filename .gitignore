@@ -8,3 +8,4 @@ a.out
 xsim.dir/
 .Xil/
 work/
+.worktrees/
