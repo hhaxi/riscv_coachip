@@ -79,11 +79,11 @@ Conclusion: `NPC提前形成下一取指地址，hold机制覆盖停顿，返回
 
 - [ ] **Step 3: Draw connectors first for the main timing visual**
 
-Create orthogonal arrows for `NPC -> IM.A/CEB -> SRAM Q -> IR/hold -> ID` and the stall/resume control path. Keep control lines dashed and label `CEB: 0=active`.
+Create orthogonal arrows for `NPC[11:2] -> IM.A/CEB -> SRAM Q -> IR/hold -> ID` and the stall/resume control path. Keep control lines dashed and label `CEB: 0=active`.
 
 - [ ] **Step 4: Draw the cycle-aligned nodes and timing band**
 
-Show three aligned phases: request, return, consume. Include a normal-flow lane and a stall/resume lane. The stall lane must show `PCWrite=0`, `IRWrite=0`, `CEB=1`, capture into `hold_ins`, then resume with IR consuming the held instruction while the next request is launched.
+Show three aligned phases with explicit clock edges: address forms during the cycle, SRAM samples `NPC[11:2]` at the first edge, Q returns after that edge, and IR/hold consumes the returned value at the next edge. Include a normal-flow lane and a stall/resume lane. The stall lane must show `PCWrite=0`, `IRWrite=0`, `CEB=1`, `read_valid=1`, transition to `hold_valid=1`, and `hold_ins` capturing the return from the preceding valid request; on resume, IR consumes `hold_ins` while the next SRAM request is launched.
 
 - [ ] **Step 5: Add the compact ordinary-design comparison**
 
@@ -93,7 +93,11 @@ Use a small corner note: PC-first synchronous access needs an extra wait/buffer;
 
 Draw `DM SRAM Q -> memwb_mem_data -> WB/forwarding` with a register barrier. Add a crossed-out faint direct path `SRAM Q -> forwarding -> ALU/ID branch` and label it as intentionally avoided, without numerical timing claims.
 
-- [ ] **Step 7: Export and inspect slide 1 at full size**
+- [ ] **Step 7: Add the compact benefits-and-cost boundary**
+
+Benefits: hides synchronous read latency, keeps the instruction stable during a stall, and structurally isolates the SRAM-Q return path. Cost: adds `read_valid/hold_valid/hold_ins` state and requires strict alignment between the issued address and pipeline PC metadata.
+
+- [ ] **Step 8: Export and inspect slide 1 at full size**
 
 Expected: no connector crosses a node label; cycle labels, low-active polarity, and hold/resume sequence are readable at 100% zoom.
 
@@ -112,9 +116,9 @@ Show `P_dyn ∝ αCV²f` and highlight only `α`; state that request gating redu
 
 - [ ] **Step 2: Draw connectors first for the IM and DM request chains**
 
-IM chain: `InsMemRW + PCWrite -> sram_req -> CEB`.
+IM chain: `InsMemRW && PCWrite -> sram_req -> CEB=~sram_req`.
 
-DM chain: `ExPipeValid + ExPipeEn + load/store type -> ex_mem_req/write_en -> CEB/WEB/BWEB`.
+DM chain: `ExPipeValid && ExPipeEn && load/store type -> ex_mem_req/write_en -> CEB=~ex_mem_req`, `WEB=~write_en`, and low-active `BWEB`.
 
 - [ ] **Step 3: Draw request equations beside their corresponding chains**
 
@@ -126,7 +130,7 @@ ex_mem_req = ExPipeValid && ExPipeEn && (ExDMCtrl || ExWDSel==WDSel_FromMEM)
 write_en = !rst && ExPipeValid && ExPipeEn && ExDMCtrl
 ```
 
-Explicitly label `CEB/WEB/BWEB: 0=active` and `BWEB=ffff_ffff_0000_0000` for a valid low-32-bit store.
+Explicitly label `CEB/WEB/BWEB: 0=active` and `BWEB=64'hffff_ffff_0000_0000` for a valid low-32-bit store. State that non-valid writes use all-one `BWEB`; IM uses `WEB=1` and all-one `BWEB`, so it remains read-only.
 
 - [ ] **Step 4: Build the single dominant activity matrix**
 
@@ -158,7 +162,7 @@ Expected: the final deck contains exactly two slides and opens through Artifact 
 
 - [ ] **Step 2: Run structural inspection**
 
-Verify slide count is 2, titles are exact, slide size is 1280x720/16:9, and each page contains native text/shape/connector objects. Only inherited template background/logo may remain as images.
+Verify slide count is 2, titles are exact, and the PowerPoint page aspect ratio is 16:9 independently of render resolution. Verify the rendered evidence is 1280x720. Re-import the final PPTX with Artifact Tool, compare starter/final image and image-fill inventories, reject every newly introduced image/image fill, and assert that all new body content consists of native text, shape, table, or connector objects; only inherited template background/logo images may remain.
 
 - [ ] **Step 3: Run template fidelity validation**
 
@@ -172,17 +176,21 @@ Run `slides_test.py` with the bundled Python runtime.
 
 Expected: no overflow on either slide.
 
-- [ ] **Step 5: Inspect both slides individually and as a contact sheet**
+- [ ] **Step 5: Run reproducible overlap and intersection validation**
+
+Export final per-slide layout JSON and compare it with the starter/template baseline. Produce a QA report listing canvas overflow and object intersections for each slide; classify intentional connector/node contacts separately and assert zero new unintended text/shape intersections or masking overlays.
+
+- [ ] **Step 6: Inspect both slides individually and as a contact sheet**
 
 Check content accuracy against the design spec and current RTL. Fix every unintended overlap, clipping, broken route, small label, or false claim, regenerate, and rerun all checks.
 
-- [ ] **Step 6: Commit the builder script**
+- [ ] **Step 7: Commit the builder script**
 
 ```text
 git add tools/build_sram_adaptation_power_slides.mjs
 git commit -m "feat: add editable SRAM adaptation and power slides"
 ```
 
-- [ ] **Step 7: Deliver one link only**
+- [ ] **Step 8: Deliver one link only**
 
 Return exactly one standalone Markdown link to the final two-slide PPTX and mention that the source decks and RTL were not modified.
