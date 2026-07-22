@@ -4,7 +4,7 @@
 
 **Goal:** 生成一页与 AX7020 FPGA 系统新增外设和显示链路一致、CPU 内核保持抽象、可在 PowerPoint 中继续编辑的系统结构图。
 
-**Architecture:** 从现有集创赛 PPT 的第 25 页复制模板页，仅保留背景、Logo、标题和标题下划线，再用原生 PowerPoint 图形重建系统级数据流。页面按 CPU 50 MHz 域、CDC 桥、25 MHz 像素子域和 125 MHz 串行子域组织，突出 Timer/LFSR、Tile pending/status、Score/digit renderer 与 HDMI 输出。
+**Architecture:** 从现有独立 FPGA 框图 PPT 复制其单页模板，仅保留背景、Logo、标题和标题下划线，再用原生 PowerPoint 图形重建系统级数据流。页面按 CPU 50 MHz 域、CDC 桥、25 MHz 像素子域和 125 MHz 串行子域组织，突出 Timer/LFSR、Tile pending/status、Score/digit renderer 与 HDMI 输出。
 
 **Tech Stack:** Node.js、`@oai/artifact-tool`、PowerPoint 原生形状与连接线、presentation template-following QA 工具。
 
@@ -49,16 +49,16 @@
 <bundled-node> <presentation-skill-dir>\template_following_scripts\inspect_template_deck.mjs --workspace <scratch-root> --pptx "E:\riscv_final\CICC1002874+叩持+PPT2_FPGA框图可编辑版.pptx" --out-dir <scratch-root>\template-inspect --scale 1
 ```
 
-预期：识别 32 页，生成 1280×720 页面预览并输出全部布局；第 25 页标题为“FPGA软硬件协同验证架构”。
+预期：识别 1 页，生成 1280×720 页面预览并输出布局；标题为“FPGA软硬件协同验证架构”。
 
 - [ ] **Step 3: 记录模板审计与建立单页映射**
 
-创建 `template-audit.txt`、`deviation-log.txt` 和 `template-frame-map.json`。将输出第 1 页映射到源第 25 页；用源检查结果中的稳定 shape IDs 标记标题改写与旧正文删除，背景、Logo、标题下划线保留。`deviation-log.txt` 记录“旧系统图正文被新的系统级结构替换，模板品牌与标题体系保持”。
+创建 `template-audit.txt`、`deviation-log.txt` 和 `template-frame-map.json`。将输出第 1 页映射到源第 1 页；用源检查结果中的稳定 shape IDs 标记标题改写与旧正文删除，背景、Logo、标题下划线保留。`deviation-log.txt` 记录“旧系统图正文被新的系统级结构替换，模板品牌与标题体系保持”。
 
 - [ ] **Step 4: 验证模板映射**
 
 ```powershell
-<bundled-node> <presentation-skill-dir>\template_following_scripts\validate_template_plan.mjs --workspace <scratch-root> --map <scratch-root>\template-frame-map.json --inspect <scratch-root>\template-inspect\template-inspect.ndjson --source-slide-count 32
+<bundled-node> <presentation-skill-dir>\template_following_scripts\validate_template_plan.mjs --workspace <scratch-root> --map <scratch-root>\template-frame-map.json --inspect <scratch-root>\template-inspect\template-inspect.ndjson --source-slide-count 1
 ```
 
 预期：模板计划检查通过，未解析 edit target 为 0。
@@ -170,7 +170,7 @@ QA脚本内部通过 Artifact Tool 重导入 starter 与 final PPTX，生成对�
 <bundled-node> <presentation-skill-dir>\template_following_scripts\check_template_fidelity.mjs --workspace <scratch-root> --final-pptx "E:\riscv_final\CICC1002874+叩持+FPGA系统结构图_更新可编辑版.pptx" --map <scratch-root>\template-frame-map.json --starter-pptx <scratch-root>\template-starter.pptx --starter-layout-dir <scratch-root>\template-starter-layout --final-layout-dir <scratch-root>\layout\final --edit-dir E:\riscv_final\.worktrees\fpga-block-diagram\tools
 ```
 
-结合 `deviation-log.txt` 与第25页/starter基线，预期：`status=pass`、零新增模板问题、零 unresolved placeholder、零 masking overlay。
+结合 `deviation-log.txt` 与单页 starter 基线，预期：`status=pass`、零新增模板问题、零 unresolved placeholder、零 masking overlay。
 
 - [ ] **Step 4: 运行画布溢出检查**
 
