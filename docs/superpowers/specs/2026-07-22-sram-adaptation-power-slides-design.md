@@ -15,7 +15,7 @@
 - 指令 SRAM 地址由 `NPC[11:2]` 提前给出；同步 SRAM 在时钟沿采样地址，返回数据与随后进入 IF/ID 的 PC 对齐。
 - 停顿时 `PCWrite=0`、`IRWrite=0`、IM `CEB=1`；`hold_valid/hold_ins` 保存已返回指令，恢复时不会丢失或重复消费。
 - 数据 SRAM 的读数据先写入 `memwb_mem_data`，再进入写回/前递，图中只做结构性路径分析，不声称未经 STA 报告支持的具体延迟或频率收益。
-- SRAM `CEB`、`WEB` 均为低有效。功耗页只声称减少无效访问产生的开关活动；具体功耗收益须以后续 VCD/SAIF 与功耗报告为准。
+- SRAM `CEB`、`WEB`、`BWEB` 均为低有效。功耗页只声称减少无效 SRAM 访问及其相关开关活动；宏内部活动与具体功耗收益须以后续 VCD/SAIF 与功耗报告为准。
 
 ## 第 1 页：同步 SRAM 时序适配——预读取与关键路径隔离
 
@@ -26,16 +26,11 @@
 ### 页面结构
 
 - 顶部：标题和一句结论。
-- 左侧：普通同步读方案与本设计预读取方案的小型对比。
-  - 普通方案：PC 更新后发起读请求，同步读延迟需要额外等待或显式取指缓冲。
-  - 本设计：`NPC -> IM.A`，在 PC 更新前已形成下一地址。
-- 中部：横向两至三个周期的时序带。
+- 主视觉：横向两至三个周期的 `NPC 请求—SRAM Q—IR/hold` 时序带。
   - 正常推进：`NPC(n+1)` 在周期内形成，时钟沿采样地址，随后 `SRAM Q` 返回 `Inst(n+1)`，下一时钟沿由 IR 接收。
   - 停顿：`PCWrite/IRWrite=0`、`CEB=1`，`hold_ins` 保存最后一次有效返回；恢复时 IR 先消费保持指令，同时 SRAM 发起后续请求。
-- 右侧：关键路径隔离图。
-  - IM 请求路径：`NPC logic -> SRAM A/CEB`。
-  - IM 返回路径：`SRAM Q -> hold/IR mux -> IR`，不与译码/NPC 形成同周期大环路。
-  - DM 返回路径：`SRAM Q -> MEM/WB register -> WB/forwarding`，避免 `SRAM Q -> forwarding -> ALU/ID branch` 的直接长路径。
+- 左上角角注：普通方案在 PC 更新后才发起同步读，需要额外等待或显式取指缓冲；本设计以 `NPC -> IM.A` 提前形成下一地址。
+- 右侧仅保留一条关键路径隔离示意：`DM SRAM Q -> MEM/WB register -> WB/forwarding`，避免 `SRAM Q -> forwarding -> ALU/ID branch` 的直接长路径。IM 请求路径 `NPC logic -> SRAM A/CEB` 和返回路径 `SRAM Q -> hold/IR mux -> IR` 直接标注在主时序带上，不另起第三块图。
 - 底部：收益与代价。
   - 收益：隐藏同步读延迟、停顿期间指令稳定、隔离 SRAM-Q 长路径。
   - 代价：增加 `read_valid/hold_valid/hold_ins` 状态，并要求请求地址与流水 PC 严格对齐。
@@ -44,17 +39,18 @@
 
 ### 核心结论
 
-使用流水有效位、推进使能和访存类型共同生成 SRAM 请求，使 SRAM 只在真实取指推进或有效 load/store 时工作，降低无效地址译码、位线和输出翻转活动。
+使用流水有效位、推进使能和访存类型共同生成 SRAM 请求，使 SRAM 只在真实取指推进或有效 load/store 时工作，减少无效 SRAM 访问及其相关开关活动；宏内部活动与功耗收益以功耗分析为准。
 
 ### 页面结构
 
 - 顶部：动态功耗关系 `P_dyn ∝ αCV²f`，突出本设计降低活动因子 `α`。
-- 左侧：普通“持续使能”与本设计“事件驱动使能”的对比。
-- 中部：IM 与 DM 两条独立使能链。
+- 主视觉：按指令类别排列的 IM/DM 活动矩阵，在矩阵旁放置两条独立使能链和方程。
   - IM：`sram_req = InsMemRW && PCWrite`，`CEB = ~sram_req`。
-  - DM：`ex_mem_req = ExPipeValid && ExPipeEn && (ExDMCtrl || WDSel==MEM)`，`CEB = ~ex_mem_req`。
-  - 写使能：`write_en = !rst && ExPipeValid && ExPipeEn && ExDMCtrl`，`WEB = ~write_en`；`BWEB` 仅开放低 32 bit。
-- 右侧：按指令类别排列的概念波形/活动矩阵。
+  - DM：`ex_mem_req = ExPipeValid && ExPipeEn && (ExDMCtrl || ExWDSel==WDSel_FromMEM)`，`CEB = ~ex_mem_req`。
+  - 写使能：`write_en = !rst && ExPipeValid && ExPipeEn && ExDMCtrl`，`WEB = ~write_en`。
+  - `write_en=1` 时 `BWEB=64'hffff_ffff_0000_0000`，低 32 位掩码为 0、允许写入；否则全 1 禁写。IM 的 `WEB=1`、`BWEB=全 1`，始终只读。
+- 左上角角注：普通持续使能方案即使没有真实访存也会发出 SRAM 访问；本设计由有效请求事件驱动。
+- 活动矩阵内容：
   - 连续取指：IM 开启。
   - 前端停顿：IM 关闭并保持指令。
   - ALU/分支/跳转/气泡：DM 关闭。
