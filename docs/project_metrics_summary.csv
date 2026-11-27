@@ -1,0 +1,110 @@
+category,metric,scope,value,unit,status,source,notes
+version,rtl_sha256,current_rtl,04A97406A6BD507ABF0DB3571C5017B88ECD991559FBDA87A98D51278FAA73A0,hash,current_rtl_measured,E:\riscv_final\riscv.v,Matches FPGA upstream snapshot
+architecture,supported_instructions,cpu,16,instructions,current_rtl_measured,E:\riscv_final\riscv.v,RV32I subset
+architecture,pipeline_stages,cpu,5,stages,current_rtl_measured,E:\riscv_final\riscv.v,IF ID EX MEM WB
+performance,dynamic_retired,code_hex,567,instructions,current_rtl_measured,performance_current rerun,RF and DM hashes matched
+performance,pipeline_cycles,code_hex,575,cycles,current_rtl_measured,performance_current rerun,
+performance,pipeline_cpi,code_hex,1.014109347,cycles_per_instruction,current_rtl_measured,calculated,
+performance,pipeline_ipc,code_hex,0.986086957,instructions_per_cycle,current_rtl_measured,calculated,
+performance,multicycle_cycles,code_hex,2089,cycles,baseline,performance_summary.csv,Preserved baseline
+performance,speedup,code_hex,3.633043478,x,current_rtl_plus_baseline,calculated,
+performance,dynamic_retired,sum_1_to_10,45,instructions,current_rtl_measured,performance_current rerun,RF and DM hashes matched
+performance,pipeline_cycles,sum_1_to_10,62,cycles,current_rtl_measured,performance_current rerun,
+performance,pipeline_cpi,sum_1_to_10,1.377777778,cycles_per_instruction,current_rtl_measured,calculated,
+performance,pipeline_ipc,sum_1_to_10,0.725806452,instructions_per_cycle,current_rtl_measured,calculated,
+performance,multicycle_cycles,sum_1_to_10,162,cycles,baseline,performance_summary.csv,Preserved baseline
+performance,speedup,sum_1_to_10,2.612903226,x,current_rtl_plus_baseline,calculated,
+performance,dynamic_retired,memory_dependency,8,instructions,current_rtl_measured,performance_current rerun,RF and DM hashes matched
+performance,pipeline_cycles,memory_dependency,16,cycles,current_rtl_measured,performance_current rerun,
+performance,pipeline_cpi,memory_dependency,2.000000000,cycles_per_instruction,current_rtl_measured,calculated,
+performance,pipeline_ipc,memory_dependency,0.500000000,instructions_per_cycle,current_rtl_measured,calculated,
+performance,multicycle_cycles,memory_dependency,37,cycles,baseline,performance_summary.csv,Preserved baseline
+performance,speedup,memory_dependency,2.312500000,x,current_rtl_plus_baseline,calculated,
+performance,dynamic_retired,branch_select_countdown,60,instructions,current_rtl_measured,performance_current rerun,RF and DM hashes matched
+performance,pipeline_cycles,branch_select_countdown,86,cycles,current_rtl_measured,performance_current rerun,
+performance,pipeline_cpi,branch_select_countdown,1.433333333,cycles_per_instruction,current_rtl_measured,calculated,
+performance,pipeline_ipc,branch_select_countdown,0.697674419,instructions_per_cycle,current_rtl_measured,calculated,
+performance,multicycle_cycles,branch_select_countdown,206,cycles,baseline,performance_summary.csv,Preserved baseline
+performance,speedup,branch_select_countdown,2.395348837,x,current_rtl_plus_baseline,calculated,
+performance,dynamic_retired,bitwise_shift_mix,9,instructions,current_rtl_measured,performance_current rerun,RF and DM hashes matched
+performance,pipeline_cycles,bitwise_shift_mix,15,cycles,current_rtl_measured,performance_current rerun,
+performance,pipeline_cpi,bitwise_shift_mix,1.666666667,cycles_per_instruction,current_rtl_measured,calculated,
+performance,pipeline_ipc,bitwise_shift_mix,0.600000000,instructions_per_cycle,current_rtl_measured,calculated,
+performance,multicycle_cycles,bitwise_shift_mix,39,cycles,baseline,performance_summary.csv,Preserved baseline
+performance,speedup,bitwise_shift_mix,2.600000000,x,current_rtl_plus_baseline,calculated,
+performance,dynamic_retired,all_five,689,instructions,current_rtl_measured,performance_current rerun,
+performance,pipeline_cycles,all_five,754,cycles,current_rtl_measured,performance_current rerun,
+performance,pipeline_cpi_weighted,all_five,1.094339623,cycles_per_instruction,current_rtl_measured,calculated,
+performance,pipeline_ipc_weighted,all_five,0.913793103,instructions_per_cycle,current_rtl_measured,calculated,
+performance,multicycle_cycles,all_five,2533,cycles,baseline,performance_summary.csv,Preserved baseline
+performance,multicycle_cpi_weighted,all_five,3.676342525,cycles_per_instruction,baseline,calculated,
+performance,speedup_by_total_cycles,all_five,3.359416446,x,current_rtl_plus_baseline,calculated,
+performance,cycle_reduction,all_five,70.232925,percent,current_rtl_plus_baseline,calculated,
+instruction_mix,alu_immediate,all_five,436,instructions,current_rtl_measured,performance_current rerun,63.280 percent
+instruction_mix,load,all_five,4,instructions,current_rtl_measured,performance_current rerun,0.581 percent
+instruction_mix,store,all_five,10,instructions,current_rtl_measured,performance_current rerun,1.451 percent
+instruction_mix,branch,all_five,210,instructions,current_rtl_measured,performance_current rerun,30.479 percent
+instruction_mix,jump,all_five,29,instructions,current_rtl_measured,performance_current rerun,4.209 percent
+hazard,static_instruction_words,hazard_directed,119,words,current_rtl_measured,current hazard rerun,
+hazard,total_cycles,hazard_directed,138,cycles,current_rtl_measured,current hazard rerun,PASS
+hazard,front_end_hold,hazard_directed,14,cycles,current_rtl_measured,current hazard rerun,
+hazard,idex_load_use_condition,hazard_directed,7,cycles,current_rtl_measured,current hazard rerun,Subcounts may overlap
+hazard,exmem_load_condition,hazard_directed,2,cycles,current_rtl_measured,current hazard rerun,Subcounts may overlap
+hazard,control_operand_stall,hazard_directed,7,cycles,current_rtl_measured,current hazard rerun,Subcounts may overlap
+hazard,non_jump_redirect_flush,hazard_directed,6,events,current_rtl_measured,current hazard rerun,
+hazard,jump_redirect,hazard_directed,5,events,current_rtl_measured,current hazard rerun,
+branch_prediction,dynamic_conditional_branches,all_five,210,branches,current_rtl_measured,branch_prediction_summary.csv,BEQ BNE only
+branch_prediction,correct,all_five,206,branches,current_rtl_measured,branch_prediction_summary.csv,
+branch_prediction,mispredict,all_five,4,branches,current_rtl_measured,branch_prediction_summary.csv,
+branch_prediction,accuracy,all_five,98.095238,percent,current_rtl_measured,branch_prediction_summary.csv,Dynamic weighted workload result
+verification,random_seeds,constrained_random,20,seeds,current_rtl_measured,verify_rst_removed_randdiff\summary.txt,20 of 20 PASS
+verification,random_blocks,constrained_random,1600,blocks,current_rtl_measured,verify_rst_removed_randdiff\summary.txt,80 blocks per seed
+verification,random_retired,constrained_random,4494,instructions,current_rtl_measured,verify_rst_removed_randdiff\summary.txt,
+verification,random_cycles,constrained_random,6160,cycles,current_rtl_measured,verify_rst_removed_randdiff\summary.txt,
+verification,random_failures,constrained_random,0,failures,current_rtl_measured,verify_rst_removed_randdiff\summary.txt,
+verification,nemu_directed_pass,nemu_difftest,6,programs,historical_not_current,design report,Not rerun on current RTL
+fpga,device,fpga_top,xc7z020clg400-2,part,current_fpga_routed,utilization.rpt,Vivado 2022.2
+fpga,cpu_clock,fpga_top,50,MHz,current_fpga_routed,timing_summary.rpt,
+fpga,pixel_clock,fpga_top,25,MHz,current_fpga_routed,timing_summary.rpt,
+fpga,tmds_clock,fpga_top,125,MHz,current_fpga_routed,timing_summary.rpt,
+fpga,slice_lut,fpga_top,5008,count,current_fpga_routed,utilization.rpt,9.41 percent
+fpga,slice_lut_synth,fpga_top,5393,count,current_fpga_synthesized,utilization_synth.rpt,10.14 percent
+fpga,slice_register,fpga_top,7482,count,current_fpga_routed,utilization.rpt,7.03 percent
+fpga,slice_register_synth,fpga_top,7514,count,current_fpga_synthesized,utilization_synth.rpt,7.06 percent
+fpga,slices,fpga_top,2854,count,current_fpga_routed,utilization.rpt,21.46 percent
+fpga,lut_as_logic,fpga_top,4964,count,current_fpga_routed,utilization.rpt,
+fpga,lut_as_memory,fpga_top,44,count,current_fpga_routed,utilization.rpt,
+fpga,block_ram_tile,fpga_top,31,count,current_fpga_routed,utilization.rpt,22.14 percent
+fpga,dsp,fpga_top,0,count,current_fpga_routed,utilization.rpt,0 percent
+fpga,bonded_iob,fpga_top,18,count,current_fpga_routed,utilization.rpt,14.40 percent
+fpga,bufgctrl,fpga_top,4,count,current_fpga_routed,utilization.rpt,12.50 percent
+fpga,mmcm,fpga_top,1,count,current_fpga_routed,utilization.rpt,25 percent
+fpga,wns,fpga_top,5.925,ns,current_fpga_routed,timing_summary.rpt,
+fpga,tns,fpga_top,0,ns,current_fpga_routed,timing_summary.rpt,
+fpga,whs,fpga_top,0.085,ns,current_fpga_routed,timing_summary.rpt,
+fpga,ths,fpga_top,0,ns,current_fpga_routed,timing_summary.rpt,
+fpga,drc_errors,fpga_top,0,errors,current_fpga_routed,drc.rpt,
+fpga,drc_warnings,fpga_top,22,warnings,current_fpga_routed,drc.rpt,20 RAMB18 plus CHECK-3 and ZPS7-1
+fpga,bitstream_size,fpga_top,4045668,bytes,current_fpga_routed,build output,
+fpga,jtag_download,fpga_top,reported_success,,report_statement,final design report,No clean success log found for independent verification
+fpga,dm_mmio_checks,fpga_verification,42,checks,current_fpga_evidence,final design report,PASS
+fpga,cold_boot_cycles,fpga_verification,17518,cycles,current_fpga_evidence,final design report,PASS without backdoor initialization
+spyglass,lint_errors,stage_report,0,errors,stage_analysis,final design report,Must rerun on final RTL
+spyglass,lint_warnings,stage_report,45,warnings,stage_analysis,final design report,Must rerun on final RTL
+spyglass,enable_registers,stage_report,2078,count,stage_analysis,final design report,2078 of 2078
+spyglass,enable_coverage,stage_report,100,percent,stage_analysis,final design report,Not physical ICG coverage
+spyglass,baseline_enable_coverage,stage_report,51.1,percent,stage_analysis,final design report,Comparison scope from stage report
+spyglass,enable_coverage_improvement,stage_report,48.9,percentage_points,stage_analysis,final design report,Not a power reduction percentage
+asic,target_frequency,dc,200,MHz,target,competition requirement,Not a measured result
+asic,dc_constraint_period,dc,4.8,ns,target,run_dc_power_clock_gating_wlm128.tcl,Equivalent to 208.33 MHz constraint
+asic,clock_uncertainty,dc,0.30,ns,target,run_dc_power_clock_gating_wlm128.tcl,
+asic,pipeline_area,legacy_dc,220720,library_area_unit,legacy_unverified,old PPT,No matching raw report
+asic,multicycle_area,legacy_dc,214763,library_area_unit,legacy_unverified,old PPT,No matching raw report
+asic,pipeline_power,legacy_dc,11.4511,mW,legacy_unverified,old PPT,No matching raw report
+asic,multicycle_power,legacy_dc,11.0256,mW,legacy_unverified,old PPT,No matching raw report
+asic,final_timing,current_rtl,pending,,missing,final DC and backend reports,
+asic,final_area,current_rtl,pending,,missing,final DC and backend reports,
+asic,final_power,current_rtl,pending,,missing,final DC and backend reports,
+asic,formality,current_rtl,pending,,missing,Formality report,
+asic,gate_level_simulation,current_rtl,pending,,missing,SDF annotated simulation,
+fpga,power,current_fpga,pending,,missing,Vivado report_power,

@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="820" viewBox="0 0 1600 820">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#52657a"/>
+    </marker>
+    <style>
+      .title{font:700 38px 'Microsoft YaHei','Noto Sans CJK SC',sans-serif;fill:#16283b}
+      .sub{font:400 20px 'Microsoft YaHei','Noto Sans CJK SC',sans-serif;fill:#52657a}
+      .h{font:700 24px 'Microsoft YaHei','Noto Sans CJK SC',sans-serif;fill:#17324d}
+      .t{font:400 19px 'Microsoft YaHei','Noto Sans CJK SC',sans-serif;fill:#263b50}
+      .signal{font:600 18px Consolas,'Microsoft YaHei',monospace;fill:#17324d}
+      .edge{fill:none;stroke:#52657a;stroke-width:4;marker-end:url(#arrow)}
+      .edge-dash{fill:none;stroke:#d8873b;stroke-width:4;stroke-dasharray:10 8;marker-end:url(#arrow)}
+    </style>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#7e8c99" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="820" fill="#f7f9fc"/>
+  <text x="80" y="70" class="title">ControlUnit：译码、冒险检测与流水线推进协同</text>
+  <text x="80" y="105" class="sub">当前 RTL 中，控制流操作数选择由 NPC 在 ID 级完成；ControlUnit 负责译码、RAW 检查、前递与停顿仲裁。</text>
+
+  <!-- connectors behind nodes -->
+  <path class="edge" d="M310 265 H370"/>
+  <path class="edge" d="M650 265 H710"/>
+  <path class="edge" d="M990 265 H1050"/>
+  <path class="edge" d="M1190 360 V430"/>
+  <path class="edge" d="M1050 515 H990"/>
+  <path class="edge" d="M710 515 H650"/>
+  <path class="edge" d="M370 515 H310"/>
+  <path class="edge-dash" d="M1190 650 V735 H820"/>
+  <path class="edge-dash" d="M820 735 H310 V650"/>
+
+  <!-- nodes -->
+  <g filter="url(#shadow)">
+    <rect x="70" y="170" width="240" height="190" rx="18" fill="#e8f0fa" stroke="#4d78a8" stroke-width="3"/>
+    <rect x="370" y="170" width="280" height="190" rx="18" fill="#e8f5f2" stroke="#3d8d7c" stroke-width="3"/>
+    <rect x="710" y="170" width="280" height="190" rx="18" fill="#eef2f7" stroke="#60758c" stroke-width="3"/>
+    <rect x="1050" y="170" width="280" height="190" rx="18" fill="#fff2e5" stroke="#d8873b" stroke-width="3"/>
+    <rect x="1050" y="430" width="280" height="220" rx="18" fill="#fcebec" stroke="#b75a61" stroke-width="3"/>
+    <rect x="710" y="430" width="280" height="220" rx="18" fill="#e9f4f8" stroke="#3f8199" stroke-width="3"/>
+    <rect x="370" y="430" width="280" height="220" rx="18" fill="#edf3e7" stroke="#6f9152" stroke-width="3"/>
+    <rect x="70" y="430" width="240" height="220" rx="18" fill="#f1edf8" stroke="#8067a8" stroke-width="3"/>
+  </g>
+
+  <text x="190" y="215" text-anchor="middle" class="h">输入状态</text>
+  <text x="95" y="252" class="t">IF/ID 指令字段</text>
+  <text x="95" y="284" class="t">rs1 / rs2 / funct</text>
+  <text x="95" y="316" class="t">ID/EX · EX/MEM</text>
+  <text x="95" y="342" class="t">MEM/WB · WBHold</text>
+
+  <text x="510" y="215" text-anchor="middle" class="h">译码与使用分类</text>
+  <text x="395" y="255" class="t">生成紧凑控制码</text>
+  <text x="395" y="290" class="signal">uses_rs1 / uses_rs2</text>
+  <text x="395" y="325" class="t">识别 ALU / load / store</text>
+  <text x="395" y="350" class="t">BEQ / BNE / JAL / JALR</text>
+
+  <text x="850" y="215" text-anchor="middle" class="h">RAW 比较矩阵</text>
+  <text x="735" y="257" class="t">源寄存器 × 各级目的寄存器</text>
+  <text x="735" y="292" class="signal">valid · RFWrite · WR≠x0</text>
+  <text x="735" y="327" class="t">区分可前递结果与</text>
+  <text x="735" y="352" class="t">尚未返回的 load</text>
+
+  <text x="1190" y="215" text-anchor="middle" class="h">可用性判定</text>
+  <text x="1075" y="257" class="t">普通 ALU / PC+4：前递</text>
+  <text x="1075" y="292" class="t">同步 load：等待返回</text>
+  <text x="1075" y="327" class="t">ID 控制流相关：保护确认</text>
+
+  <text x="1190" y="475" text-anchor="middle" class="h">停顿条件</text>
+  <text x="1075" y="518" class="signal">load_use_stall</text>
+  <text x="1075" y="553" class="signal">exmem_load_use_stall</text>
+  <text x="1075" y="588" class="signal">branch_data_stall</text>
+  <text x="1075" y="623" class="signal">BranchStall</text>
+
+  <text x="850" y="475" text-anchor="middle" class="h">优先级仲裁</text>
+  <text x="735" y="520" class="signal">1. PipeRedirect</text>
+  <text x="735" y="557" class="signal">2. stall</text>
+  <text x="735" y="594" class="signal">3. normal advance</text>
+  <text x="735" y="625" class="t">重定向优先于普通停顿</text>
+
+  <text x="510" y="475" text-anchor="middle" class="h">前递选择</text>
+  <text x="395" y="520" class="signal">ForwardValueA/B</text>
+  <text x="395" y="557" class="t">EX/MEM → MEM/WB</text>
+  <text x="395" y="592" class="t">→ WBHold → 原操作数</text>
+  <text x="395" y="625" class="t">load 未就绪时禁止过早前递</text>
+
+  <text x="190" y="475" text-anchor="middle" class="h">流水线控制输出</text>
+  <text x="95" y="515" class="signal">PCWrite</text>
+  <text x="95" y="550" class="signal">PipeFlushIDEX</text>
+  <text x="95" y="585" class="signal">idex_pipe_en</text>
+  <text x="95" y="620" class="signal">exmem_pipe_en</text>
+
+  <rect x="535" y="700" width="530" height="75" rx="16" fill="#fff8ef" stroke="#d8873b" stroke-width="2"/>
+  <text x="800" y="732" text-anchor="middle" class="h">NPC 在 ID 级完成控制流操作数旁路与实际方向确认</text>
+  <text x="800" y="760" text-anchor="middle" class="sub">不再使用独立 IDForwardValue1，也不把分支确认推迟到 EX 级</text>
+</svg>

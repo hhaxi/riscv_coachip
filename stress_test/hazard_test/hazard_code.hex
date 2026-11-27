@@ -1,0 +1,119 @@
+20000093  // addi  x1, x0, 512                  // data base
+00000f13  // addi  x30, x0, 0                   // control hazard signature
+00a00113  // addi  x2, x0, 10                   // EX/MEM forwarding producer
+00210533  // add   x10, x2, x2                  // EX/MEM RAW consumer: expect 20
+00b00193  // addi  x3, x0, 11                   // MEM/WB forwarding producer
+00100213  // addi  x4, x0, 1                    // one independent gap
+004185b3  // add   x11, x3, x4                  // MEM/WB RAW consumer: expect 12
+00100613  // addi  x12, x0, 1                   // forwarding priority old value
+00200613  // addi  x12, x0, 2                   // forwarding priority middle value
+00300613  // addi  x12, x0, 3                   // forwarding priority newest value
+00c606b3  // add   x13, x12, x12                // must use newest EX/MEM value: expect 6
+00500713  // addi  x14, x0, 5                   // x0 forwarding filter baseline
+00a70013  // addi  x0, x14, 10                  // attempt to write x0 with non-zero
+00e007b3  // add   x15, x0, x14                 // must not forward x0 garbage: expect 5
+fff06013  // ori  x0, x0, -1                    // attempt to OR x0 to all ones
+00000833  // add   x16, x0, x0                  // x0 must still read as zero
+04000293  // addi  x5, x0, 64                   // load-use memory value
+0050a023  // sw    x5, 0(x1)                    // prepare load data
+0000a303  // lw    x6, 0(x1)                    // load-use producer
+005308b3  // add   x17, x6, x5                  // load-use ALU consumer: expect 128
+00900393  // addi  x7, x0, 9                    // second load-use value
+0070a223  // sw    x7, 4(x1)                    // prepare second load
+0040a403  // lw    x8, 4(x1)                    // load-use addi producer
+00140913  // addi  x18, x8, 1                   // load-use addi consumer: expect 10
+0000a483  // lw    x9, 0(x1)                    // load for immediate store data
+0090a423  // sw    x9, 8(x1)                    // load-use into sw data
+0080a983  // lw    x19, 8(x1)                   // read back store data: expect 64
+00700a13  // addi  x20, x0, 7                   // interleaved load-use value A
+0140a623  // sw    x20, 12(x1)                  // prepare value A
+00300a93  // addi  x21, x0, 3                   // interleaved load-use value B
+0150a823  // sw    x21, 16(x1)                  // prepare value B
+00c0ab03  // lw    x22, 12(x1)                  // interleaved load-use producer A
+014b0b33  // add   x22, x22, x20                // consumer A plus normal forward: expect 14
+0100ab83  // lw    x23, 16(x1)                  // interleaved load-use producer B
+016b8c33  // add   x24, x23, x22                // consumer B plus forwarded x22: expect 17
+02100c93  // addi  x25, x0, 33                  // WB/read alignment producer
+00000213  // addi  x4, x0, 0                    // gap for RF write/read alignment
+00000213  // addi  x4, x0, 0                    // gap for RF write/read alignment
+000c8d33  // add   x26, x25, x0                 // same-cycle WB/read or WB bypass: expect 33
+00100113  // addi  x2, x0, 1                    // beq taken operand
+00100193  // addi  x3, x0, 1                    // beq taken operand
+00310463  // beq   x2, x3, beq_flush_ok         // taken branch must flush following store
+0020aa23  // sw    x2, 20(x1)                   // wrong-path store after beq
+001f6f13  // ori  x30, x30, 1                   // beq taken reached
+00200193  // addi  x3, x0, 2                    // bne taken operand
+00311463  // bne   x2, x3, bne_flush_ok         // taken bne must flush following store
+0030ac23  // sw    x3, 24(x1)                   // wrong-path store after bne
+002f6f13  // ori  x30, x30, 2                   // bne taken reached
+00800def  // jal   x27, jal_target              // jal link and flush
+0020ae23  // sw    x2, 28(x1)                   // wrong-path store after jal
+000d8293  // addi  x5, x27, 0                   // use jal link immediately
+0c400313  // addi  x6, x0, 196                  // expected jal link
+00628463  // beq   x5, x6, jal_link_ok          // jal link check
+100f6f13  // ori  x30, x30, 256                 // jal link mismatch flag
+004f6f13  // ori  x30, x30, 4                   // jal reached
+0e900293  // addi  x5, x0, 233                  // odd jalr target address
+00028e67  // jalr  x28, 0(x5)                   // jalr clears bit 0 and writes link
+0220a023  // sw    x2, 32(x1)                   // wrong-path store after jalr
+000e0313  // addi  x6, x28, 0                   // use jalr link immediately
+0e400393  // addi  x7, x0, 228                  // expected jalr link
+00730463  // beq   x6, x7, jalr_link_ok         // jalr link check
+200f6f13  // ori  x30, x30, 512                 // jalr link mismatch flag
+008f6f13  // ori  x30, x30, 8                   // jalr reached
+04d00113  // addi  x2, x0, 77                   // load-branch nested data
+0220a223  // sw    x2, 36(x1)                   // prepare nested load
+04d00193  // addi  x3, x0, 77                   // nested branch comparator
+0240a203  // lw    x4, 36(x1)                   // load feeding branch compare
+00320463  // beq   x4, x3, load_branch_flush_ok // stall then flush wrong-path store
+0230a423  // sw    x3, 40(x1)                   // wrong-path store after load-branch
+010f6f13  // ori  x30, x30, 16                  // load-branch stall/flush reached
+07b00e93  // addi  x29, x0, 123                 // combined address/data forwarding seed
+03808293  // addi  x5, x1, 56                   // store address producer for negative offset
+ffd2ae23  // sw    x29, -4(x5)                  // store data MEM/WB and address EX/MEM with negative offset
+0340ae83  // lw    x29, 52(x1)                  // negative-offset store readback: expect 123
+0340a003  // lw    x0, 52(x1)                   // load into x0 must not create forwarded garbage
+000e8eb3  // add   x29, x29, x0                 // x0 after load still contributes zero
+00100013  // addi  x0, x0, 1                    // x0 write before branch must be filtered
+00001663  // bne   x0, x0, x0_branch_bad        // branch must not see a non-zero forwarded x0
+020f6f13  // ori  x30, x30, 32                  // x0 branch filter reached
+0080006f  // jal   x0, x0_branch_done           // skip x0 branch bad block
+400f6f13  // ori  x30, x30, 1024                // x0 branch filter failed flag
+00000463  // beq   x0, x0, flush_load_ok        // taken branch must flush following load
+0000ae83  // lw    x29, 0(x1)                   // wrong-path load after branch
+000e8eb3  // add   x29, x29, x0                 // flushed load must not alter x29
+0080006f  // jal   x0, x0_jal_target            // jal x0 must redirect without writing link
+0220a623  // sw    x2, 44(x1)                   // wrong-path store after jal x0
+000e8eb3  // add   x29, x29, x0                 // jal x0 must not make x0 look like link value
+17100293  // addi  x5, x0, 369                  // odd jalr target loaded from memory
+0250a823  // sw    x5, 48(x1)                   // prepare jalr target value
+0300a283  // lw    x5, 48(x1)                   // load-use producer for jalr target
+00028067  // jalr  x0, 0(x5)                    // load-use into jalr target with rd x0
+0220ae23  // sw    x2, 60(x1)                   // wrong-path store after loaded jalr
+040f6f13  // ori  x30, x30, 64                  // load-use jalr reached
+000e8eb3  // add   x29, x29, x0                 // final x29 remains 123
+7cd00f93  // addi  x31, x0, 1997                // final checked register
+18a0a023  // sw    x10, 384(x1)                 // signature store x10
+18b0a223  // sw    x11, 388(x1)                 // signature store x11
+18c0a423  // sw    x12, 392(x1)                 // signature store x12
+18d0a623  // sw    x13, 396(x1)                 // signature store x13
+18e0a823  // sw    x14, 400(x1)                 // signature store x14
+18f0aa23  // sw    x15, 404(x1)                 // signature store x15
+1900ac23  // sw    x16, 408(x1)                 // signature store x16
+1910ae23  // sw    x17, 412(x1)                 // signature store x17
+1b20a023  // sw    x18, 416(x1)                 // signature store x18
+1b30a223  // sw    x19, 420(x1)                 // signature store x19
+1b40a423  // sw    x20, 424(x1)                 // signature store x20
+1b50a623  // sw    x21, 428(x1)                 // signature store x21
+1b60a823  // sw    x22, 432(x1)                 // signature store x22
+1b70aa23  // sw    x23, 436(x1)                 // signature store x23
+1b80ac23  // sw    x24, 440(x1)                 // signature store x24
+1b90ae23  // sw    x25, 444(x1)                 // signature store x25
+1da0a023  // sw    x26, 448(x1)                 // signature store x26
+1db0a223  // sw    x27, 452(x1)                 // signature store x27
+1dc0a423  // sw    x28, 456(x1)                 // signature store x28
+1dd0a623  // sw    x29, 460(x1)                 // signature store x29
+1de0a823  // sw    x30, 464(x1)                 // signature store x30
+1df0aa23  // sw    x31, 468(x1)                 // signature store x31
+6ce00493  // addi  x9, x0, 1742                 // done sentinel value
+1c90ac23  // sw    x9, 472(x1)                  // done sentinel store

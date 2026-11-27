@@ -46,7 +46,6 @@ module riscv_core_tb;
     reg [31:0] alu_test_a;
     reg [31:0] alu_test_b;
     reg [3:0] alu_test_op;
-    reg [8:0] alu_test_ctrl;
     wire alu_test_zero;
     wire [31:0] alu_test_result;
     wire [31:0] alu_test_addr_result;
@@ -59,7 +58,6 @@ module riscv_core_tb;
     reg flopr_test_en;
     reg [31:0] flopr_test_in;
     wire [31:0] flopr_test_out;
-    wire [31:0] flopr_test_out_dup;
     wire [6:0] ir_test_opcode;
     wire [2:0] ir_test_funct3;
     wire [6:0] ir_test_funct7;
@@ -69,6 +67,18 @@ module riscv_core_tb;
     wire [11:0] ir_test_imm12;
     wire [20:1] ir_test_offset20;
     wire [11:0] ir_test_offset;
+
+    assign ir_test_opcode   = ir_test_out[6:0];
+    assign ir_test_funct3   = ir_test_out[14:12];
+    assign ir_test_funct7   = ir_test_out[31:25];
+    assign ir_test_rs1      = ir_test_out[19:15];
+    assign ir_test_rs2      = ir_test_out[24:20];
+    assign ir_test_rd       = ir_test_out[11:7];
+    assign ir_test_imm12    = ir_test_out[31:20];
+    assign ir_test_offset20 = {ir_test_out[31], ir_test_out[19:12], ir_test_out[20], ir_test_out[30:21]};
+    assign ir_test_offset   = (ir_test_opcode == 7'b1100011) ? {ir_test_out[31], ir_test_out[7], ir_test_out[30:25], ir_test_out[11:8]} :
+                              (ir_test_opcode == 7'b0100011) ? {ir_test_out[31:25], ir_test_out[11:7]} :
+                                                               ir_test_imm12;
     wire [31:0] rf_x00;
     wire [31:0] rf_x01;
     wire [31:0] rf_x02;
@@ -144,7 +154,6 @@ module riscv_core_tb;
         .A(alu_test_a),
         .B(alu_test_b),
         .ALUOp(alu_test_op),
-        .ALUCtrl(alu_test_ctrl),
         .zero(alu_test_zero),
         .ALU_result(alu_test_result),
         .Addr_result(alu_test_addr_result)
@@ -156,16 +165,7 @@ module riscv_core_tb;
         .rst(ir_test_rst),
         .IRWrite(ir_test_write),
         .PipeFlush(ir_test_flush),
-        .out_ins(ir_test_out),
-        .opcode(ir_test_opcode),
-        .Funct3(ir_test_funct3),
-        .Funct7(ir_test_funct7),
-        .rs1(ir_test_rs1),
-        .rs2(ir_test_rs2),
-        .rd(ir_test_rd),
-        .Imm12(ir_test_imm12),
-        .Offset20(ir_test_offset20),
-        .Offset(ir_test_offset)
+        .out_ins(ir_test_out)
     );
 
     Flopr flopr_dup_direct_test(
@@ -174,7 +174,7 @@ module riscv_core_tb;
         .in_data(flopr_test_in),
         .PipeFlush(1'b0),
         .PipeEn(flopr_test_en),
-        .A_PC_in(32'b0),
+        .PayloadValidIn(1'b1),
         .A_PCA4_in(32'b0),
         .A_rs1_in(5'b0),
         .A_valid_in(1'b0),
@@ -183,16 +183,11 @@ module riscv_core_tb;
         .A_ALUSrcA_in(1'b0),
         .B_Imm32_in(32'b0),
         .B_Offset_in(12'b0),
-        .B_Offset20_in(20'b0),
-        .B_opcode_in(7'b0),
-        .B_Funct3_in(3'b0),
         .B_rs2_in(5'b0),
         .B_WR_in(5'b0),
         .B_ALUSrcB_in(2'b0),
-        .B_NPCOp_in(2'b0),
         .B_WDSel_in(2'b0),
         .B_ALUOp_in(4'b0),
-        .B_ALUCtrl_in(9'b0),
         .EX_PCA4_in(32'b0),
         .EX_store_data_in(32'b0),
         .EX_WR_in(5'b0),
@@ -201,8 +196,6 @@ module riscv_core_tb;
         .EX_RFWrite_in(1'b0),
         .EX_DMCtrl_in(1'b0),
         .out_data(flopr_test_out),
-        .out_data_dup(flopr_test_out_dup),
-        .A_PC_out(),
         .A_PCA4_out(),
         .A_rs1_out(),
         .A_valid_out(),
@@ -211,16 +204,11 @@ module riscv_core_tb;
         .A_ALUSrcA_out(),
         .B_Imm32_out(),
         .B_Offset_out(),
-        .B_Offset20_out(),
-        .B_opcode_out(),
-        .B_Funct3_out(),
         .B_rs2_out(),
         .B_WR_out(),
         .B_ALUSrcB_out(),
-        .B_NPCOp_out(),
         .B_WDSel_out(),
         .B_ALUOp_out(),
-        .B_ALUCtrl_out(),
         .EX_PCA4_out(),
         .EX_store_data_out(),
         .EX_WR_out(),
@@ -259,7 +247,7 @@ module riscv_core_tb;
 `ifdef TRACE
     always @(posedge clk) begin
         if (!rst) begin
-            $display("TRACE c=%0d PC=%08x NPC=%08x ifid_v=%b ifid_pc=%08x inst=%08x dec_b=%b idex_b=%b alu_b_sel=%b idex_v=%b idex_op=%07b idex_rd=%0d alu_ctrl=%09b A=%08x B=%08x alu=%08x imm=%08x exmem_v=%b exmem_rd=%0d memwb_v=%b memwb_rd=%0d wsel=%0d rfwe=%b wd=%08x x3=%08x x4=%08x",
+            $display("TRACE c=%0d PC=%08x NPC=%08x ifid_v=%b ifid_pc=%08x inst=%08x dec_b=%b idex_b=%b alu_b_sel=%b idex_v=%b idex_rd=%0d alu_op=%04b A=%08x B=%08x alu=%08x imm=%08x exmem_v=%b exmem_rd=%0d memwb_v=%b memwb_rd=%0d wsel=%0d rfwe=%b wd=%08x x3=%08x x4=%08x",
                      cycle,
                      dut.PC,
                      dut.NPC,
@@ -270,9 +258,8 @@ module riscv_core_tb;
                      dut.idex_ALUSrcB,
                      dut.ALUSrcB,
                      dut.idex_valid,
-                     dut.idex_opcode,
                      dut.idex_WR,
-                     dut.ALUCtrl,
+                     dut.ALUOp,
                      dut.A,
                      dut.B,
                      dut.ALU_result,
@@ -433,8 +420,8 @@ module riscv_core_tb;
     task clear_memories;
         begin
             for (i = 0; i < 2048; i = i + 1) begin
-                dut.U_IM.U_IM_SRAM.mem[i] = {32'b0, nop()};
-                dut.U_DM.U_DM_SRAM.mem[i] = 64'b0;
+                dut.U_IM.memory.mem[i] = {32'b0, nop()};
+                dut.U_DM.memory.mem[i] = 64'b0;
             end
             for (i = 0; i < 32; i = i + 1) begin
                 dut.U_RF.register[i] = 32'b0;
@@ -446,7 +433,7 @@ module riscv_core_tb;
         input integer index;
         input [31:0] inst;
         begin
-            dut.U_IM.U_IM_SRAM.mem[index] = {32'b0, inst};
+            dut.U_IM.memory.mem[index] = {32'b0, inst};
         end
     endtask
 
@@ -474,9 +461,9 @@ module riscv_core_tb;
         input integer word_index;
         input [31:0] expected;
         begin
-            if (dut.U_DM.U_DM_SRAM.mem[word_index][31:0] !== expected) begin
+            if (dut.U_DM.memory.mem[word_index][31:0] !== expected) begin
                 $display("FAIL cycle=%0d dmem[%0d] expected=%08x actual=%08x",
-                         cycle, word_index, expected, dut.U_DM.U_DM_SRAM.mem[word_index][31:0]);
+                         cycle, word_index, expected, dut.U_DM.memory.mem[word_index][31:0]);
                 errors = errors + 1;
             end
         end
@@ -486,7 +473,6 @@ module riscv_core_tb;
         begin
             $display("TEST load_use_latency_and_result");
             clear_memories();
-            errors = 0;
 
             put_inst(0, addi(5'd1, 5'd0, 64));
             put_inst(1, addi(5'd2, 5'd0, 7));
@@ -512,38 +498,37 @@ module riscv_core_tb;
         end
     endtask
 
-    task test_alu_onehot_control;
+    task test_alu_binary_control;
         begin
-            $display("TEST alu_onehot_control");
+            $display("TEST alu_binary_control");
 
             alu_test_a = 32'h0000_000f;
             alu_test_b = 32'h0000_0003;
-            alu_test_op = 4'hf;
 
-            alu_test_ctrl = 9'b000000001;
+            alu_test_op = 4'b0000;
             #1;
             if (alu_test_result !== 32'h0000_0012) begin
-                $display("FAIL onehot add expected=00000012 actual=%08x", alu_test_result);
+                $display("FAIL binary add expected=00000012 actual=%08x", alu_test_result);
                 errors = errors + 1;
             end
 
-            alu_test_ctrl = 9'b000000010;
+            alu_test_op = 4'b0001;
             #1;
             if (alu_test_result !== 32'h0000_000c) begin
-                $display("FAIL onehot sub expected=0000000c actual=%08x", alu_test_result);
+                $display("FAIL binary sub expected=0000000c actual=%08x", alu_test_result);
                 errors = errors + 1;
             end
 
-            alu_test_ctrl = 9'b001000000;
+            alu_test_op = 4'b1000;
             #1;
             if (alu_test_result !== 32'h0000_0078) begin
-                $display("FAIL onehot sll expected=00000078 actual=%08x", alu_test_result);
+                $display("FAIL binary sll expected=00000078 actual=%08x", alu_test_result);
                 errors = errors + 1;
             end
 
             alu_test_a = 32'h0000_0040;
             alu_test_b = 32'h0000_000c;
-            alu_test_ctrl = 9'b000000010;
+            alu_test_op = 4'b0001;
             #1;
             if (alu_test_result !== 32'h0000_0034 ||
                 alu_test_addr_result !== 32'h0000_004c) begin
@@ -613,9 +598,9 @@ module riscv_core_tb;
         end
     endtask
 
-    task test_flopr_duplicate_output;
+    task test_flopr_payload_hold;
         begin
-            $display("TEST flopr_duplicate_output");
+            $display("TEST flopr_payload_hold");
 
             flopr_test_rst = 1'b1;
             flopr_test_en = 1'b0;
@@ -626,10 +611,8 @@ module riscv_core_tb;
             flopr_test_in = 32'h1234_5678;
             @(posedge clk);
             #1;
-            if (flopr_test_out !== 32'h1234_5678 ||
-                flopr_test_out_dup !== 32'h1234_5678) begin
-                $display("FAIL Flopr duplicate output out=%08x dup=%08x",
-                         flopr_test_out, flopr_test_out_dup);
+            if (flopr_test_out !== 32'h1234_5678) begin
+                $display("FAIL Flopr payload update out=%08x", flopr_test_out);
                 errors = errors + 1;
             end
 
@@ -637,10 +620,8 @@ module riscv_core_tb;
             flopr_test_in = 32'hffff_0000;
             @(posedge clk);
             #1;
-            if (flopr_test_out !== 32'h1234_5678 ||
-                flopr_test_out_dup !== 32'h1234_5678) begin
-                $display("FAIL Flopr duplicate hold out=%08x dup=%08x",
-                         flopr_test_out, flopr_test_out_dup);
+            if (flopr_test_out !== 32'h1234_5678) begin
+                $display("FAIL Flopr payload hold out=%08x", flopr_test_out);
                 errors = errors + 1;
             end
         end
@@ -724,7 +705,8 @@ module riscv_core_tb;
             put_inst(6, nop());
 
             reset_core();
-            repeat (12) @(posedge clk);
+            // rst_sync remains asserted for two cycles after external reset release.
+            repeat (14) @(posedge clk);
 
             expect_reg(5'd3, 32'd222);
             expect_reg(5'd4, 32'd0);
@@ -818,9 +800,9 @@ module riscv_core_tb;
         rst = 1'b1;
         clear_memories();
 
-        test_alu_onehot_control();
+        test_alu_binary_control();
         test_ir_field_decode();
-        test_flopr_duplicate_output();
+        test_flopr_payload_hold();
         test_load_use_latency_and_result();
         test_alu_forwarding_chain();
         test_store_data_forwarding();

@@ -1,0 +1,14 @@
+a = 3;
+b = 3;
+c = 0;
+if a == b {
+  c = 21;
+} else {
+  c = 99;
+}
+d = 4;
+while c != d {
+  c = c - 1;
+}
+store(180, c);
+halt;

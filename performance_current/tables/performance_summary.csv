@@ -1,0 +1,6 @@
+program,description,state_match,static_useful_inst,dynamic_retired_inst,pipeline_cycles,pipeline_cpi,multicycle_cycles,multicycle_cpi,speedup_by_cycles,cycle_reduction
+code_hex,原有 code.hex，覆盖算术逻辑、循环、访存和 jal 跳转。,yes,33,567,575,1.014,2089,3.684,3.633,72.5%
+sum_1_to_10,循环累加 1 到 10，并把结果 55 写入数据存储器。,yes,8,45,62,1.378,162,3.600,2.613,61.7%
+memory_dependency,包含 store、load 和紧随 load 的消费者，突出 load-use 数据相关。,yes,8,8,16,2.000,37,4.625,2.312,56.8%
+branch_select_countdown,先进行 if/else 判断，再通过循环递减到目标值，突出控制流。,yes,12,60,86,1.433,206,3.433,2.395,58.3%
+bitwise_shift_mix,组合位运算和移位运算，形成一个小型 checksum 风格计算。,yes,9,9,15,1.667,39,4.333,2.600,61.5%

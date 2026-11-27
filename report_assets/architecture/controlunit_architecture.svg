@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-labelledby="title desc">
+<title id="title">Control Unit 微架构</title>
+<desc id="desc">当前RTL控制单元的译码、冒险检测、流水控制、WBHold、三级前递和复位同步结构。</desc>
+<defs><marker id="arrow-data" viewBox="0 0 10 10" refX="9" refY="5"
+          markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#537085"/>
+        </marker>
+<marker id="arrow-control" viewBox="0 0 10 10" refX="9" refY="5"
+          markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#bb762e"/>
+        </marker>
+<marker id="arrow-reset" viewBox="0 0 10 10" refX="9" refY="5"
+          markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#76669a"/>
+        </marker>
+<marker id="arrow-forward" viewBox="0 0 10 10" refX="9" refY="5"
+          markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#2f7f67"/>
+        </marker></defs>
+<rect width="1920" height="1080" fill="#f3f6f8"/>
+<g font-family="Microsoft YaHei, Arial, sans-serif">
+<text x="960.0" y="60" text-anchor="middle" font-size="34" font-weight="700" fill="#172b3a">Control Unit 微架构</text>
+<text x="960.0" y="96" text-anchor="middle" font-size="20" font-weight="400" fill="#5d7080">译码 · 冒险检测 · valid副作用门控 · 三级前递 · 复位同步</text>
+<text x="70" y="118" text-anchor="start" font-size="18" font-weight="700" fill="#5d7080">流水级状态输入</text>
+<rect x="60" y="270" width="1800" height="620" rx="22" fill="#ffffff" stroke="#c6d1da" stroke-width="2"/>
+<text x="90" y="300" text-anchor="start" font-size="18" font-weight="700" fill="#5d7080">CONTROL UNIT</text>
+<path d="M 200,240 L 200,330" fill="none" stroke="#76669a" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow-reset)"/>
+<path d="M 520,240 L 520,330" fill="none" stroke="#537085" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow-data)"/>
+<path d="M 650,240 L 650,260 L 820,260 L 820,450 L 850,450" fill="none" stroke="#537085" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow-data)"/>
+<path d="M 875,240 L 875,305 L 980,305 L 980,330" fill="none" stroke="#537085" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow-data)"/>
+<path d="M 1180,240 L 1180,330" fill="none" stroke="#537085" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow-data)"/>
+<path d="M 1640,240 L 1640,330" fill="none" stroke="#537085" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow-data)"/>
+<path d="M 930,240 L 930,280 L 1700,280" fill="none" stroke="#537085" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow-data)"/>
+<rect x="1382.5" y="255" width="195" height="27" rx="7" fill="#f3f6f8"/>
+<text x="1480" y="275" text-anchor="middle" font-size="16" font-weight="400" fill="#537085">流水状态 / 旁路数据总线</text>
+<path d="M 1280,240 L 1280,280" fill="none" stroke="#537085" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow-data)"/>
+<path d="M 1700,240 L 1700,280" fill="none" stroke="#537085" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow-data)"/>
+<path d="M 1310,280 L 1310,605 L 1100,605 L 1100,640" fill="none" stroke="#537085" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow-data)"/>
+<path d="M 1310,605 L 1450,605 L 1450,620" fill="none" stroke="#537085" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow-data)"/>
+<path d="M 795,475 L 850,475" fill="none" stroke="#537085" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow-data)"/>
+<path d="M 610,580 L 610,610 L 780,610 L 780,640" fill="none" stroke="#bb762e" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow-control)"/>
+<path d="M 980,580 L 980,615 L 365,615 L 365,640" fill="none" stroke="#bb762e" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow-control)"/>
+<rect x="530.0" y="593" width="240" height="27" rx="7" fill="#f3f6f8"/>
+<text x="650" y="613" text-anchor="middle" font-size="16" font-weight="400" fill="#bb762e">stall / redirect</text>
+<path d="M 1545,530 L 1545,620" fill="none" stroke="#2f7f67" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow-forward)"/>
+<path d="M 105,455 L 80,455 L 80,900 L 235,900 L 235,930" fill="none" stroke="#76669a" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow-reset)"/>
+<path d="M 365,850 L 365,900 L 645,900 L 645,930" fill="none" stroke="#bb762e" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow-control)"/>
+<path d="M 920,850 L 920,900 L 1135,900 L 1135,930" fill="none" stroke="#bb762e" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow-control)"/>
+<path d="M 1180,760 L 1210,760 L 1210,895 L 1510,895 L 1510,930" fill="none" stroke="#bb762e" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow-control)"/>
+<path d="M 1510,850 L 1510,930" fill="none" stroke="#2f7f67" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow-forward)"/>
+<rect x="70" y="130" width="260" height="110" rx="16" fill="#eef3f6" stroke="#c6d3dc" stroke-width="2"/>
+<path d="M 86,130 H 314 Q 330,130 330,146 V 174 H 70 V 146 Q 70,130 86,130 Z" fill="#48667c"/>
+<text x="200.0" y="160.0" text-anchor="middle" font-size="23" font-weight="700" fill="#ffffff">时钟与复位</text>
+<text x="200.0" y="205" text-anchor="middle" font-size="20" font-weight="400" fill="#172b3a">clk</text>
+<text x="200.0" y="235" text-anchor="middle" font-size="20" font-weight="400" fill="#172b3a">rst</text>
+<rect x="360" y="130" width="320" height="110" rx="16" fill="#eef3f6" stroke="#c6d3dc" stroke-width="2"/>
+<path d="M 376,130 H 664 Q 680,130 680,146 V 174 H 360 V 146 Q 360,130 376,130 Z" fill="#48667c"/>
+<text x="520.0" y="160.0" text-anchor="middle" font-size="23" font-weight="700" fill="#ffffff">IF/ID · 当前指令</text>
+<text x="520.0" y="205" text-anchor="middle" font-size="18" font-weight="400" fill="#172b3a">opcode · Funct3 · Funct7</text>
+<text x="520.0" y="235" text-anchor="middle" font-size="18" font-weight="400" fill="#172b3a">valid · rs1/rs2 · PipeRedirect</text>
+<rect x="710" y="130" width="330" height="110" rx="16" fill="#eef3f6" stroke="#c6d3dc" stroke-width="2"/>
+<path d="M 726,130 H 1024 Q 1040,130 1040,146 V 174 H 710 V 146 Q 710,130 726,130 Z" fill="#48667c"/>
+<text x="875.0" y="160.0" text-anchor="middle" font-size="23" font-weight="700" fill="#ffffff">ID/EX状态</text>
+<text x="875.0" y="205" text-anchor="middle" font-size="18" font-weight="400" fill="#172b3a">valid · RFWrite · WDSel · WR</text>
+<text x="875.0" y="235" text-anchor="middle" font-size="18" font-weight="400" fill="#172b3a">rs1/rs2 · RD1/RD2 · EX控制</text>
+<rect x="1070" y="130" width="330" height="110" rx="16" fill="#eef3f6" stroke="#c6d3dc" stroke-width="2"/>
+<path d="M 1086,130 H 1384 Q 1400,130 1400,146 V 174 H 1070 V 146 Q 1070,130 1086,130 Z" fill="#48667c"/>
+<text x="1235.0" y="160.0" text-anchor="middle" font-size="23" font-weight="700" fill="#ffffff">EX/MEM状态</text>
+<text x="1235.0" y="205" text-anchor="middle" font-size="18" font-weight="400" fill="#172b3a">valid · RFWrite · DMCtrl</text>
+<text x="1235.0" y="235" text-anchor="middle" font-size="18" font-weight="400" fill="#172b3a">WDSel · WR · ALU · PCA4</text>
+<rect x="1430" y="130" width="420" height="110" rx="16" fill="#eef3f6" stroke="#c6d3dc" stroke-width="2"/>
+<path d="M 1446,130 H 1834 Q 1850,130 1850,146 V 174 H 1430 V 146 Q 1430,130 1446,130 Z" fill="#48667c"/>
+<text x="1640.0" y="160.0" text-anchor="middle" font-size="23" font-weight="700" fill="#ffffff">MEM/WB状态</text>
+<text x="1640.0" y="205" text-anchor="middle" font-size="18" font-weight="400" fill="#172b3a">valid · RFWrite · WDSel · WR</text>
+<text x="1640.0" y="235" text-anchor="middle" font-size="18" font-weight="400" fill="#172b3a">memwb_value</text>
+<rect x="105" y="330" width="275" height="190" rx="16" fill="#ebe9f3" stroke="#c9c2dd" stroke-width="2"/>
+<path d="M 121,330 H 364 Q 380,330 380,346 V 374 H 105 V 346 Q 105,330 121,330 Z" fill="#685888"/>
+<text x="242.5" y="360.0" text-anchor="middle" font-size="23" font-weight="700" fill="#ffffff">复位同步器</text>
+<text x="242.5" y="405" text-anchor="middle" font-size="17" font-weight="400" fill="#172b3a">rst异步置位 rst_sr=11</text>
+<text x="242.5" y="435" text-anchor="middle" font-size="17" font-weight="400" fill="#172b3a">两拍移出：11 → 10 → 00</text>
+<text x="242.5" y="465" text-anchor="middle" font-size="17" font-weight="400" fill="#172b3a">rst_sync = rst_sr[1]</text>
+<text x="242.5" y="495" text-anchor="middle" font-size="17" font-weight="400" fill="#172b3a">异步复位 · 同步释放</text>
+<rect x="430" y="330" width="365" height="250" rx="16" fill="#e7f1ef" stroke="#b7d3cf" stroke-width="2"/>
+<path d="M 446,330 H 779 Q 795,330 795,346 V 374 H 430 V 346 Q 430,330 446,330 Z" fill="#2f716c"/>
+<text x="612.5" y="360.0" text-anchor="middle" font-size="23" font-weight="700" fill="#ffffff">指令译码与使用判定</text>
+<text x="612.5" y="405" text-anchor="middle" font-size="17" font-weight="400" fill="#172b3a">R / I / LW / SW / B / JAL / JALR</text>
+<text x="612.5" y="434" text-anchor="middle" font-size="17" font-weight="400" fill="#172b3a">生成 d_RFWrite · d_DMCtrl</text>
+<text x="612.5" y="463" text-anchor="middle" font-size="17" font-weight="400" fill="#172b3a">d_ALUSrc* · d_WDSel · d_ALUOp</text>
+<text x="612.5" y="492" text-anchor="middle" font-size="17" font-weight="400" fill="#172b3a">d_RegSel · d_NPCOp · d_ExtSel</text>
+<text x="612.5" y="521" text-anchor="middle" font-size="17" font-weight="400" fill="#172b3a">id_uses_rs1 / id_uses_rs2</text>
+<text x="612.5" y="550" text-anchor="middle" font-size="17" font-weight="400" fill="#172b3a">id_is_ctrl_flow / id_is_jump</text>
+<rect x="850" y="330" width="430" height="250" rx="16" fill="#fff1dd" stroke="#e5c69e" stroke-width="2"/>
+<path d="M 866,330 H 1264 Q 1280,330 1280,346 V 374 H 850 V 346 Q 850,330 866,330 Z" fill="#aa641f"/>
+<text x="1065.0" y="360.0" text-anchor="middle" font-size="23" font-weight="700" fill="#ffffff">冒险检测与优先级裁决</text>
+<text x="1065.0" y="405" text-anchor="middle" font-size="17" font-weight="400" fill="#172b3a">load-use：ID/EX load → 当前ID</text>
+<text x="1065.0" y="434" text-anchor="middle" font-size="17" font-weight="400" fill="#172b3a">branch-data：ID/EX writer → B/JALR</text>
+<text x="1065.0" y="463" text-anchor="middle" font-size="17" font-weight="400" fill="#172b3a">load-branch：EX/MEM load → B/JALR</text>
+<text x="1065.0" y="492" text-anchor="middle" font-size="17" font-weight="400" fill="#172b3a">stall = hazards ∧ ¬PipeRedirect</text>
+<text x="1065.0" y="521" text-anchor="middle" font-size="17" font-weight="400" fill="#172b3a">重定向优先于停顿</text>
+<text x="1065.0" y="550" text-anchor="middle" font-size="17" font-weight="400" fill="#172b3a">输出 stall · BranchStall</text>
+<rect x="1335" y="330" width="420" height="200" rx="16" fill="#efeaf5" stroke="#cfc3dd" stroke-width="2"/>
+<path d="M 1351,330 H 1739 Q 1755,330 1755,346 V 374 H 1335 V 346 Q 1335,330 1351,330 Z" fill="#735a8d"/>
+<text x="1545.0" y="360.0" text-anchor="middle" font-size="23" font-weight="700" fill="#ffffff">WBHold时序缓冲</text>
+<text x="1545.0" y="405" text-anchor="middle" font-size="17" font-weight="400" fill="#172b3a">memwb_valid时锁存 value · WR · RFWrite</text>
+<text x="1545.0" y="435" text-anchor="middle" font-size="17" font-weight="400" fill="#172b3a">wb_hold_valid标记缓存内容有效</text>
+<text x="1545.0" y="465" text-anchor="middle" font-size="17" font-weight="400" fill="#172b3a">将WB结果额外保留一个周期</text>
+<text x="1545.0" y="495" text-anchor="middle" font-size="17" font-weight="400" fill="#172b3a">为前递路径提供稳定来源</text>
+<rect x="150" y="640" width="430" height="210" rx="16" fill="#e8f0f7" stroke="#b9ccdd" stroke-width="2"/>
+<path d="M 166,640 H 564 Q 580,640 580,656 V 684 H 150 V 656 Q 150,640 166,640 Z" fill="#3f6f98"/>
+<text x="365.0" y="670.0" text-anchor="middle" font-size="23" font-weight="700" fill="#ffffff">前端停顿、冲刷与同步使能</text>
+<text x="365.0" y="715" text-anchor="middle" font-size="16" font-weight="400" fill="#172b3a">PCWrite = IRWrite = ¬stall；InsMemRW = 1</text>
+<text x="365.0" y="743" text-anchor="middle" font-size="16" font-weight="400" fill="#172b3a">PipeFlushIDEX = stall ∨ (redirect ∧ ¬jump)</text>
+<text x="365.0" y="771" text-anchor="middle" font-size="16" font-weight="400" fill="#172b3a">BranchStall = branch-data ∨ load-branch</text>
+<text x="365.0" y="799" text-anchor="middle" font-size="16" font-weight="400" fill="#172b3a">idex_pipe_en = flush ∨ IF/ID.valid ∨ ID/EX.valid</text>
+<text x="365.0" y="827" text-anchor="middle" font-size="16" font-weight="400" fill="#172b3a">exmem_pipe_en = ID/EX.valid ∨ EX/MEM.valid</text>
+<rect x="660" y="640" width="520" height="210" rx="16" fill="#f7ecee" stroke="#ddbec4" stroke-width="2"/>
+<path d="M 676,640 H 1164 Q 1180,640 1180,656 V 684 H 660 V 656 Q 660,640 676,640 Z" fill="#934c59"/>
+<text x="920.0" y="670.0" text-anchor="middle" font-size="23" font-weight="700" fill="#ffffff">分阶段控制输出与副作用门控</text>
+<text x="920.0" y="715" text-anchor="middle" font-size="17" font-weight="400" fill="#172b3a">ID：Dec_* ← d_*</text>
+<text x="920.0" y="743" text-anchor="middle" font-size="17" font-weight="400" fill="#172b3a">EX：ALUSrcA/B、ALUOp ← ID/EX</text>
+<text x="920.0" y="771" text-anchor="middle" font-size="17" font-weight="400" fill="#172b3a">MEM：DMCtrl = EX/MEM.valid ∧ DMCtrl</text>
+<text x="920.0" y="799" text-anchor="middle" font-size="17" font-weight="400" fill="#172b3a">WB：RFWrite = MEM/WB.valid ∧ RFWrite</text>
+<text x="920.0" y="827" text-anchor="middle" font-size="17" font-weight="400" fill="#172b3a">无效WB时 WDSel 回落到 ALU</text>
+<rect x="1240" y="620" width="535" height="230" rx="16" fill="#e7f3ed" stroke="#b5d4c8" stroke-width="2"/>
+<path d="M 1256,620 H 1759 Q 1775,620 1775,636 V 664 H 1240 V 636 Q 1240,620 1256,620 Z" fill="#2c765d"/>
+<text x="1507.5" y="650.0" text-anchor="middle" font-size="23" font-weight="700" fill="#ffffff">EX级三级前递与优先选择</text>
+<text x="1507.5" y="695" text-anchor="middle" font-size="18" font-weight="400" fill="#172b3a">EX/MEM（排除load）</text>
+<text x="1507.5" y="723" text-anchor="middle" font-size="18" font-weight="400" fill="#172b3a">＞ MEM/WB</text>
+<text x="1507.5" y="751" text-anchor="middle" font-size="18" font-weight="400" fill="#172b3a">＞ WBHold</text>
+<text x="1507.5" y="779" text-anchor="middle" font-size="18" font-weight="400" fill="#172b3a">＞ ID/EX原始 RD1 / RD2</text>
+<text x="1507.5" y="807" text-anchor="middle" font-size="18" font-weight="400" fill="#172b3a">候选条件：valid ∧ RFWrite ∧ WR≠x0</text>
+<text x="1507.5" y="835" text-anchor="middle" font-size="18" font-weight="400" fill="#172b3a">输出 ForwardValueA / ForwardValueB</text>
+<rect x="90" y="930" width="290" height="105" rx="16" fill="#edf2f6" stroke="#c0ced8" stroke-width="2"/>
+<path d="M 106,930 H 364 Q 380,930 380,946 V 974 H 90 V 946 Q 90,930 106,930 Z" fill="#3d5a70"/>
+<text x="235.0" y="960.0" text-anchor="middle" font-size="23" font-weight="700" fill="#ffffff">复位分发</text>
+<text x="235.0" y="1005" text-anchor="middle" font-size="17" font-weight="400" fill="#172b3a">rst_sync</text>
+<text x="235.0" y="1035" text-anchor="middle" font-size="17" font-weight="400" fill="#172b3a">送往各流水寄存器与状态寄存器</text>
+<rect x="420" y="930" width="450" height="105" rx="16" fill="#edf2f6" stroke="#c0ced8" stroke-width="2"/>
+<path d="M 436,930 H 854 Q 870,930 870,946 V 974 H 420 V 946 Q 420,930 436,930 Z" fill="#3d5a70"/>
+<text x="645.0" y="960.0" text-anchor="middle" font-size="23" font-weight="700" fill="#ffffff">前端与流水控制</text>
+<text x="645.0" y="1005" text-anchor="middle" font-size="16" font-weight="400" fill="#172b3a">PCWrite · IRWrite · InsMemRW · PipeFlushIDEX</text>
+<text x="645.0" y="1035" text-anchor="middle" font-size="16" font-weight="400" fill="#172b3a">BranchStall · idex_pipe_en · exmem_pipe_en</text>
+<rect x="910" y="930" width="450" height="105" rx="16" fill="#edf2f6" stroke="#c0ced8" stroke-width="2"/>
+<path d="M 926,930 H 1344 Q 1360,930 1360,946 V 974 H 910 V 946 Q 910,930 926,930 Z" fill="#3d5a70"/>
+<text x="1135.0" y="960.0" text-anchor="middle" font-size="23" font-weight="700" fill="#ffffff">数据通路控制</text>
+<text x="1135.0" y="1005" text-anchor="middle" font-size="17" font-weight="400" fill="#172b3a">Dec_* · ALUSrcA/B · ALUOp · ExtSel</text>
+<text x="1135.0" y="1035" text-anchor="middle" font-size="17" font-weight="400" fill="#172b3a">RegSel · NPCOp · WDSel</text>
+<rect x="1400" y="930" width="440" height="105" rx="16" fill="#edf2f6" stroke="#c0ced8" stroke-width="2"/>
+<path d="M 1416,930 H 1824 Q 1840,930 1840,946 V 974 H 1400 V 946 Q 1400,930 1416,930 Z" fill="#3d5a70"/>
+<text x="1620.0" y="960.0" text-anchor="middle" font-size="23" font-weight="700" fill="#ffffff">副作用与前递结果</text>
+<text x="1620.0" y="1005" text-anchor="middle" font-size="18" font-weight="400" fill="#172b3a">DMCtrl · RFWrite · ForwardValueA</text>
+<text x="1620.0" y="1035" text-anchor="middle" font-size="18" font-weight="400" fill="#172b3a">ForwardValueB → ALU B / store data</text>
+<text x="960.0" y="1068" text-anchor="middle" font-size="16" font-weight="400" fill="#5d7080">注：pipe_en为寄存器同步使能，并非直接门控时钟；zero端口当前未参与ControlUnit逻辑。</text>
+</g>
+</svg>

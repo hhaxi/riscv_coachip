@@ -1,11 +1,12 @@
+/.build/
+/verify_randdiff/
+__pycache__/
+*.pyc
 *.vvp
 *.vcd
-*.out
-a.out
+*.fst
 *.log
 *.jou
 *.pb
 xsim.dir/
 .Xil/
-work/
-.worktrees/

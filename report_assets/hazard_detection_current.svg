@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#53677c"/>
+    </marker>
+    <style>
+      .title{font:700 38px 'Microsoft YaHei','Noto Sans CJK SC',sans-serif;fill:#16283b}
+      .sub{font:400 20px 'Microsoft YaHei','Noto Sans CJK SC',sans-serif;fill:#52657a}
+      .lane{font:700 27px 'Microsoft YaHei','Noto Sans CJK SC',sans-serif;fill:#17324d}
+      .h{font:700 22px 'Microsoft YaHei','Noto Sans CJK SC',sans-serif;fill:#17324d}
+      .t{font:400 18px 'Microsoft YaHei','Noto Sans CJK SC',sans-serif;fill:#263b50}
+      .sig{font:600 17px Consolas,'Microsoft YaHei',monospace;fill:#17324d}
+      .edge{fill:none;stroke:#53677c;stroke-width:4;marker-end:url(#arrow2)}
+      .merge{fill:none;stroke:#b75a61;stroke-width:5;marker-end:url(#arrow2)}
+    </style>
+    <filter id="shadow2" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#7e8c99" flood-opacity="0.2"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="900" fill="#f7f9fc"/>
+  <text x="75" y="65" class="title">冒险检测：前递、同步 load 等待与 ID 级控制流保护</text>
+  <text x="75" y="100" class="sub">三类相关并行检测，最终由统一优先级仲裁决定前端保持、气泡注入或错误路径重定向。</text>
+
+  <!-- lane separators -->
+  <line x1="70" y1="355" x2="1530" y2="355" stroke="#d9e0e8" stroke-width="2"/>
+  <line x1="70" y1="635" x2="1530" y2="635" stroke="#d9e0e8" stroke-width="2"/>
+
+  <!-- connectors behind nodes -->
+  <path class="edge" d="M350 230 H430"/>
+  <path class="edge" d="M725 230 H805"/>
+  <path class="edge" d="M1100 230 H1180"/>
+  <path class="edge" d="M350 490 H430"/>
+  <path class="edge" d="M725 490 H805"/>
+  <path class="edge" d="M1100 490 H1180"/>
+  <path class="edge" d="M350 755 H430"/>
+  <path class="edge" d="M725 755 H805"/>
+  <path class="edge" d="M1100 755 H1180"/>
+
+  <!-- lane labels -->
+  <text x="75" y="165" class="lane">A · 普通 RAW</text>
+  <text x="75" y="425" class="lane">B · 同步 load 相关</text>
+  <text x="75" y="690" class="lane">C · ID 级控制流相关</text>
+
+  <g filter="url(#shadow2)">
+    <rect x="75" y="185" width="275" height="120" rx="16" fill="#e8f0fa" stroke="#4d78a8" stroke-width="3"/>
+    <rect x="430" y="185" width="295" height="120" rx="16" fill="#e8f5f2" stroke="#3d8d7c" stroke-width="3"/>
+    <rect x="805" y="185" width="295" height="120" rx="16" fill="#edf3e7" stroke="#6f9152" stroke-width="3"/>
+    <rect x="1180" y="185" width="260" height="120" rx="16" fill="#f1edf8" stroke="#8067a8" stroke-width="3"/>
+
+    <rect x="75" y="445" width="275" height="120" rx="16" fill="#e8f0fa" stroke="#4d78a8" stroke-width="3"/>
+    <rect x="430" y="445" width="295" height="120" rx="16" fill="#fff2e5" stroke="#d8873b" stroke-width="3"/>
+    <rect x="805" y="445" width="295" height="120" rx="16" fill="#fff2e5" stroke="#d8873b" stroke-width="3"/>
+    <rect x="1180" y="445" width="260" height="120" rx="16" fill="#fcebec" stroke="#b75a61" stroke-width="3"/>
+
+    <rect x="75" y="710" width="275" height="120" rx="16" fill="#e8f0fa" stroke="#4d78a8" stroke-width="3"/>
+    <rect x="430" y="710" width="295" height="120" rx="16" fill="#fff2e5" stroke="#d8873b" stroke-width="3"/>
+    <rect x="805" y="710" width="295" height="120" rx="16" fill="#e9f4f8" stroke="#3f8199" stroke-width="3"/>
+    <rect x="1180" y="710" width="260" height="120" rx="16" fill="#fcebec" stroke="#b75a61" stroke-width="3"/>
+  </g>
+
+  <text x="212" y="225" text-anchor="middle" class="h">寄存器号比较</text>
+  <text x="212" y="258" text-anchor="middle" class="sig">rs1/rs2 ↔ WR</text>
+  <text x="212" y="286" text-anchor="middle" class="t">valid · RFWrite · WR≠x0</text>
+  <text x="577" y="225" text-anchor="middle" class="h">结果是否已产生</text>
+  <text x="577" y="260" text-anchor="middle" class="t">EX/MEM ALU 或 PC+4</text>
+  <text x="577" y="286" text-anchor="middle" class="t">MEM/WB · WBHold</text>
+  <text x="952" y="225" text-anchor="middle" class="h">按最近生产者前递</text>
+  <text x="952" y="260" text-anchor="middle" class="sig">ForwardValueA/B</text>
+  <text x="952" y="286" text-anchor="middle" class="t">不插入气泡</text>
+  <text x="1310" y="225" text-anchor="middle" class="h">正常推进</text>
+  <text x="1310" y="260" text-anchor="middle" class="sig">PCWrite = 1</text>
+  <text x="1310" y="286" text-anchor="middle" class="t">级间有效载荷前移</text>
+
+  <text x="212" y="485" text-anchor="middle" class="h">消费者命中 load.rd</text>
+  <text x="212" y="520" text-anchor="middle" class="t">load 返回数据尚未稳定</text>
+  <text x="212" y="547" text-anchor="middle" class="t">禁止 EX/MEM 过早前递</text>
+  <text x="577" y="485" text-anchor="middle" class="sig">ID/EX load</text>
+  <text x="577" y="522" text-anchor="middle" class="sig">load_use_stall</text>
+  <text x="577" y="550" text-anchor="middle" class="t">第一拍等待</text>
+  <text x="952" y="485" text-anchor="middle" class="sig">EX/MEM load</text>
+  <text x="952" y="522" text-anchor="middle" class="sig">exmem_load_use_stall</text>
+  <text x="952" y="550" text-anchor="middle" class="t">第二拍等待</text>
+  <text x="1310" y="485" text-anchor="middle" class="h">冻结前端 + 注入 bubble</text>
+  <text x="1310" y="520" text-anchor="middle" class="sig">PCWrite = 0</text>
+  <text x="1310" y="550" text-anchor="middle" class="sig">PipeFlushIDEX = 1</text>
+
+  <text x="212" y="744" text-anchor="middle" class="h">BEQ/BNE/JALR</text>
+  <text x="212" y="775" text-anchor="middle" class="t">在 ID 使用 rs1/rs2</text>
+  <text x="212" y="805" text-anchor="middle" class="t">必须使用最新操作数</text>
+  <text x="577" y="750" text-anchor="middle" class="h">相关 load 尚未返回</text>
+  <text x="577" y="785" text-anchor="middle" class="sig">branch_data_stall</text>
+  <text x="577" y="813" text-anchor="middle" class="sig">BranchStall</text>
+  <text x="952" y="750" text-anchor="middle" class="h">数据就绪后由 NPC 确认</text>
+  <text x="952" y="785" text-anchor="middle" class="t">旁路选择 rs1/rs2</text>
+  <text x="952" y="813" text-anchor="middle" class="t">ID 级实际方向 / JALR 目标</text>
+  <text x="1310" y="750" text-anchor="middle" class="h">预测不一致</text>
+  <text x="1310" y="785" text-anchor="middle" class="sig">PipeRedirect = 1</text>
+  <text x="1310" y="813" text-anchor="middle" class="t">冲刷错误路径并修正 PC</text>
+
+  <rect x="1155" y="360" width="320" height="70" rx="15" fill="#fff8ef" stroke="#b75a61" stroke-width="3"/>
+  <text x="1315" y="390" text-anchor="middle" class="h">统一优先级</text>
+  <text x="1315" y="417" text-anchor="middle" class="sig">PipeRedirect &gt; stall &gt; normal</text>
+</svg>

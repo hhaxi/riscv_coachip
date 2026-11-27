@@ -149,8 +149,8 @@ module riscv_codehex_tb;
     assign if_req_inst = im_word(dut.NPC);
     assign id_pc       = dut.ifid_PC;
     assign id_inst     = dut.ifid_valid ? dut.out_ins : NOP;
-    assign ex_pc       = dut.idex_PC;
-    assign ex_inst     = dut.idex_valid ? im_word(dut.idex_PC) : NOP;
+    assign ex_pc       = dut.idex_PCA4 - 32'd4;
+    assign ex_inst     = dut.idex_valid ? im_word(ex_pc) : NOP;
     assign mem_pc      = dut.exmem_PCA4 - 32'd4;
     assign mem_inst    = dut.exmem_valid ? im_word(mem_pc) : NOP;
     assign wb_pc       = dut.memwb_PCA4 - 32'd4;
@@ -170,7 +170,7 @@ module riscv_codehex_tb;
                 im_word = NOP;
             end
             else begin
-                im_word = dut.U_IM.U_IM_SRAM.mem[pc[12:2]][31:0];
+                im_word = dut.U_IM.memory.mem[pc[12:2]][31:0];
             end
         end
     endfunction
@@ -280,22 +280,22 @@ module riscv_codehex_tb;
 
     initial begin
         if (!$value$plusargs("HEX=%s", hex_file)) begin
-            hex_file = "E:/riscv_comp_ini/riscv_comp/hex/code.hex";
+            hex_file = "hex/code.hex";
         end
         if (!$value$plusargs("CYCLES=%d", run_cycles)) begin
             run_cycles = 900;
         end
 
         for (i = 0; i < 2048; i = i + 1) begin
-            dut.U_IM.U_IM_SRAM.mem[i] = {32'b0, NOP};
-            dut.U_DM.U_DM_SRAM.mem[i] = 64'b0;
+            dut.U_IM.memory.mem[i] = {32'b0, NOP};
+            dut.U_DM.memory.mem[i] = 64'b0;
         end
         for (i = 0; i < 32; i = i + 1) begin
             dut.U_RF.register[i] = 32'b0;
         end
 
         $display("CODEHEX loading %0s", hex_file);
-        $readmemh(hex_file, dut.U_IM.U_IM_SRAM.mem, 0, 32);
+        $readmemh(hex_file, dut.U_IM.memory.mem, 0, 32);
 
         completed = 1'b0;
         completed_cycle = -1;
