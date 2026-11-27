@@ -75,6 +75,7 @@ module ControlUnit(
                 endcase
             end
             WRITEBACK: next_state = FETCH;
+            
             BRANCH:    next_state = FETCH;
             JUMP:      next_state = FETCH;
             default:   next_state = FETCH;

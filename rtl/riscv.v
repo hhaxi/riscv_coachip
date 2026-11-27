@@ -58,7 +58,7 @@ module riscv(
     );
 
     IM U_IM(
-        .InsMemRW(InsMemRW), .addr(PC[11:2]), .Ins(in_ins)
+        .clk(clk), .InsMemRW(InsMemRW), .addr(PC[11:2]), .Ins(in_ins)
     );
 
     IR U_IR(
@@ -96,6 +96,7 @@ module riscv(
     ALU U_ALU(
         .A(A), .B(B), .ALUOp(ALUOp), .zero(zero), .ALU_result(ALU_result)
     );
+    assign DR_out = RD;
 
     Flopr U_ALUOut(.clk(clk), .rst(rst), .in_data(ALU_result), .out_data(ALU_result_r));
 
@@ -103,6 +104,5 @@ module riscv(
         .Addr(ALU_result_r[11:2]), .WD(RD2_r), .clk(clk), .DMCtrl(DMCtrl), .RD(RD)
     );
 
-    assign DR_out = RD;
 
 endmodule
