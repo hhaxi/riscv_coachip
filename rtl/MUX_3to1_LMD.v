@@ -3,7 +3,7 @@
 module MUX_3to1_LMD(X, Y, Z, control, out);
     input [31:0] X;
     input [31:0] Y;
-    input [31:0] Z;
+    input [31:2] Z;
     input [1:0] control;
     output reg [31:0] out;
 
