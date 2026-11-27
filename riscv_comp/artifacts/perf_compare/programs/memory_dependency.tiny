@@ -1,0 +1,9 @@
+a = 7;
+store(160, a);
+b = load(160);
+c = b + 5;
+store(164, c);
+d = load(164);
+e = d + b;
+store(168, e);
+halt;

@@ -1,0 +1,33 @@
+# 选择字体
+fontname_signals  Mono 14
+fontname_waves Monaco Medium 14
+
+# 快捷键
+accel "/Markers/Drop Named Marker" x
+#新建maker
+accel "/Markers/Collect Named Marker" z
+#删除maker
+accel "/Markers/Collect All Named Markers" c
+#删除所有maker
+accel "/Search/Open Scope" v
+#打开当前层级的信号
+accel "/Edit/Insert Blank" b
+#插入空白
+accel "/Search/Pattern Search 1" <Control>F
+#快速搜索
+accel "/Edit/Delete" BackSpace
+#删除信号
+
+highlight_wavewindow 1
+color_grid 636363
+enable_horiz_grid 0
+splash_disable 1
+fill_waveform 1
+hier_max_level 2
+use_fat_lines 1
+use_big_fonts 1
+
+sst_dbl_action_type i
+
+disable_mouseover 0
+#移到信号处弹出信号气泡

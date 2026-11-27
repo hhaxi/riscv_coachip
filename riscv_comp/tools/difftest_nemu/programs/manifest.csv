@@ -1,0 +1,7 @@
+id,hex,asm,cycles,max_commits,coverage
+n00_full_subset_hazard,tools/difftest_nemu/programs/n00_full_subset_hazard.hex,tools/difftest_nemu/programs/n00_full_subset_hazard.S,600,0,"16 instructions, mixed RAW, load-use, branch, jal, jalr"
+n01_alu_raw,tools/difftest_nemu/programs/n01_alu_raw.hex,tools/difftest_nemu/programs/n01_alu_raw.S,220,0,"R/I arithmetic, shifts, dense ALU RAW forwarding"
+n02_branch_loop,tools/difftest_nemu/programs/n02_branch_loop.hex,tools/difftest_nemu/programs/n02_branch_loop.S,260,0,"bne backward loop, beq forward not-taken, jal skip"
+n03_jal_jalr,tools/difftest_nemu/programs/n03_jal_jalr.hex,tools/difftest_nemu/programs/n03_jal_jalr.S,220,0,"jal skip and jalr target prediction/recovery"
+n04_load_branch,tools/difftest_nemu/programs/n04_load_branch.hex,tools/difftest_nemu/programs/n04_load_branch.S,320,0,"store/load, load-use ALU consumer, load-branch consumer"
+n05_load_jalr,tools/difftest_nemu/programs/n05_load_jalr.hex,tools/difftest_nemu/programs/n05_load_jalr.S,260,0,"load-dependent jalr target, JALR prediction disable path"

@@ -1,0 +1,92 @@
+[*]
+[*] GTKWave save file for riscv_full_coverage_hazard_test
+[*]
+[dumpfile] "E:/riscv_comp_ini/riscv_comp/sim/riscv_full_coverage_hazard_test.vcd"
+[timestart] 0
+[size] 1600 900
+[pos] -1 -1
+[treeopen] riscv_full_coverage_hazard_test.
+[treeopen] riscv_full_coverage_hazard_test.dut.
+@28
+riscv_full_coverage_hazard_test.clk
+riscv_full_coverage_hazard_test.rst
+@22
+riscv_full_coverage_hazard_test.dut.PC[31:0]
+riscv_full_coverage_hazard_test.dut.NPC[31:0]
+riscv_full_coverage_hazard_test.dut.out_ins[31:0]
+riscv_full_coverage_hazard_test.dut.in_ins[31:0]
+@28
+riscv_full_coverage_hazard_test.dut.PCWrite
+riscv_full_coverage_hazard_test.dut.IRWrite
+riscv_full_coverage_hazard_test.dut.PipeFlushIDEX
+riscv_full_coverage_hazard_test.dut.PipeRedirect
+riscv_full_coverage_hazard_test.dut.RFBypassEn
+@22
+riscv_full_coverage_hazard_test.dut.ForwardSelA[1:0]
+riscv_full_coverage_hazard_test.dut.ForwardSelB[1:0]
+riscv_full_coverage_hazard_test.dut.ForwardValueA[31:0]
+riscv_full_coverage_hazard_test.dut.ForwardValueB[31:0]
+riscv_full_coverage_hazard_test.dut.IDForwardValue1[31:0]
+riscv_full_coverage_hazard_test.dut.RD1[31:0]
+riscv_full_coverage_hazard_test.dut.RD2[31:0]
+riscv_full_coverage_hazard_test.dut.WD[31:0]
+riscv_full_coverage_hazard_test.dut.RD[31:0]
+@28
+riscv_full_coverage_hazard_test.dut.ifid_valid
+riscv_full_coverage_hazard_test.dut.idex_valid
+riscv_full_coverage_hazard_test.dut.exmem_valid
+riscv_full_coverage_hazard_test.dut.memwb_valid
+@22
+riscv_full_coverage_hazard_test.dut.idex_opcode[6:0]
+riscv_full_coverage_hazard_test.dut.idex_rs1[4:0]
+riscv_full_coverage_hazard_test.dut.idex_rs2[4:0]
+riscv_full_coverage_hazard_test.dut.idex_WR[4:0]
+riscv_full_coverage_hazard_test.dut.idex_WDSel[1:0]
+riscv_full_coverage_hazard_test.dut.exmem_WR[4:0]
+riscv_full_coverage_hazard_test.dut.exmem_WDSel[1:0]
+riscv_full_coverage_hazard_test.dut.memwb_WR[4:0]
+riscv_full_coverage_hazard_test.dut.memwb_WDSel[1:0]
+@24
+-GPR x0-x7
+@22
+riscv_full_coverage_hazard_test.gpr00[31:0]
+riscv_full_coverage_hazard_test.gpr01[31:0]
+riscv_full_coverage_hazard_test.gpr02[31:0]
+riscv_full_coverage_hazard_test.gpr03[31:0]
+riscv_full_coverage_hazard_test.gpr04[31:0]
+riscv_full_coverage_hazard_test.gpr05[31:0]
+riscv_full_coverage_hazard_test.gpr06[31:0]
+riscv_full_coverage_hazard_test.gpr07[31:0]
+@24
+-GPR x8-x15
+@22
+riscv_full_coverage_hazard_test.gpr08[31:0]
+riscv_full_coverage_hazard_test.gpr09[31:0]
+riscv_full_coverage_hazard_test.gpr10[31:0]
+riscv_full_coverage_hazard_test.gpr11[31:0]
+riscv_full_coverage_hazard_test.gpr12[31:0]
+riscv_full_coverage_hazard_test.gpr13[31:0]
+riscv_full_coverage_hazard_test.gpr14[31:0]
+riscv_full_coverage_hazard_test.gpr15[31:0]
+@24
+-GPR x16-x23
+@22
+riscv_full_coverage_hazard_test.gpr16[31:0]
+riscv_full_coverage_hazard_test.gpr17[31:0]
+riscv_full_coverage_hazard_test.gpr18[31:0]
+riscv_full_coverage_hazard_test.gpr19[31:0]
+riscv_full_coverage_hazard_test.gpr20[31:0]
+riscv_full_coverage_hazard_test.gpr21[31:0]
+riscv_full_coverage_hazard_test.gpr22[31:0]
+riscv_full_coverage_hazard_test.gpr23[31:0]
+@24
+-GPR x24-x31
+@22
+riscv_full_coverage_hazard_test.gpr24[31:0]
+riscv_full_coverage_hazard_test.gpr25[31:0]
+riscv_full_coverage_hazard_test.gpr26[31:0]
+riscv_full_coverage_hazard_test.gpr27[31:0]
+riscv_full_coverage_hazard_test.gpr28[31:0]
+riscv_full_coverage_hazard_test.gpr29[31:0]
+riscv_full_coverage_hazard_test.gpr30[31:0]
+riscv_full_coverage_hazard_test.gpr31[31:0]
