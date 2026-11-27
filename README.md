@@ -2,7 +2,7 @@
 
 面向同步 SRAM 的 32 位 RISC-V 处理器。工程采用 Verilog，实现 IF、ID、EX、MEM、WB 五级流水线和 16 条 RV32I 子集指令。主分支的 [riscv.v](riscv.v) 是竞赛报告对应的单文件 RTL，配套回归可用 Icarus Verilog 运行。
 
-![五级流水线架构图，展示 NPC 预取、EX 级数据 SRAM 访问及旁路前递](report_assets/architecture_current_cropped.png)
+![设计报告图 2-1：处理器顶层数据通路与控制通路示意](report_assets/architecture/processor-topology-fig-2-1.png)
 
 ## 设计要点
 
