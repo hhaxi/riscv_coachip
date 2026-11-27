@@ -1,0 +1,74 @@
+`include "ctrl_signal_def.v"
+module DM(
+    Addr,
+    WD,
+    clk,
+    DMCtrl,
+    RD,
+    rst,
+    PipeAddr,
+    PipeWD,
+    PipeValid,
+    PipeRFWrite,
+    PipeWR,
+    PipeWDSel,
+    PipePCA4,
+    PipeALUResult,
+    memwb_valid,
+    memwb_RFWrite,
+    memwb_WR,
+    memwb_WDSel,
+    memwb_PCA4,
+    memwb_ALU_result
+);
+    input [11:2] Addr;
+    input [31:0] WD;
+    input clk;
+    input DMCtrl;
+    output reg [31:0] RD;
+
+    input rst;
+    input [11:2] PipeAddr;
+    input [31:0] PipeWD;
+    input PipeValid;
+    input PipeRFWrite;
+    input [4:0] PipeWR;
+    input [1:0] PipeWDSel;
+    input [31:0] PipePCA4;
+    input [31:0] PipeALUResult;
+    output reg memwb_valid;
+    output reg memwb_RFWrite;
+    output reg [4:0] memwb_WR;
+    output reg [1:0] memwb_WDSel;
+    output reg [31:0] memwb_PCA4;
+    output reg [31:0] memwb_ALU_result;
+
+    reg [31:0] memory [0:1023];
+
+    always @(posedge clk or posedge rst) begin
+        if (rst) begin
+            RD <= 32'b0;
+            memwb_valid <= 1'b0;
+            memwb_RFWrite <= 1'b0;
+            memwb_WR <= 5'b0;
+            memwb_WDSel <= `WDSel_FromALU;
+            memwb_PCA4 <= 32'b0;
+            memwb_ALU_result <= 32'b0;
+        end
+        else begin
+            if (DMCtrl) begin
+                memory[PipeAddr] <= PipeWD;
+            end
+            else if (PipeValid && (PipeWDSel == `WDSel_FromMEM)) begin
+                RD <= memory[PipeAddr];
+            end
+
+            memwb_valid <= PipeValid;
+            memwb_RFWrite <= PipeRFWrite;
+            memwb_WR <= PipeWR;
+            memwb_WDSel <= PipeWDSel;
+            memwb_PCA4 <= PipePCA4;
+            memwb_ALU_result <= PipeALUResult;
+        end
+    end
+endmodule

@@ -80,7 +80,7 @@ module riscv_codehex_test;
 
         #15 rst = 1'b0;
 
-        repeat (2500) @(posedge clk);
+        repeat (1200) @(posedge clk);
 
         check_reg(0,  32'h0000_0000);
         check_reg(1,  32'h0000_0008);
