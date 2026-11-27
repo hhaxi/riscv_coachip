@@ -1,0 +1,14 @@
+﻿variant,program,group,retired,cycles,cpi,stall_cycles,stall_episodes,stall_pct_cycles,stall_per_100_retired,branch_stall_cycles,normal_load_use,branch_idex_nonload,branch_idex_load,branch_exmem_load,mixed_overlap,raw_load_use,raw_branch_data,raw_exmem_load_branch,redirect_flush,forward_cycles,forward_operands,exmem_forward,memwb_forward,wbhold_forward,npc_exmem_forward,npc_memwb_forward,store_data_forward,rf_hash,dm_hash
+root,code_hex,五组性能程序,567,575,1.0141093474426808,0,0,0.0,0.0,0,0,0,0,0,0,0,0,0,2,366,550,184,181,4,180,1,2,ea60604d,a468adb7
+root,sum_1_to_10,五组性能程序,45,62,1.3777777777777778,0,0,0.0,0.0,0,0,0,0,0,0,0,0,0,1,12,13,0,1,0,1,11,0,16af6cd8,24b4ace0
+root,memory_dependency,五组性能程序,8,16,2.0,2,2,12.5,25.0,0,2,0,0,0,0,2,0,0,0,5,5,3,2,0,0,0,3,076f6cd8,a468ac39
+root,branch_select_countdown,五组性能程序,60,86,1.4333333333333333,1,1,1.1627906976744187,1.6666666666666667,1,0,1,0,0,0,0,1,0,1,19,20,0,0,0,2,18,0,17af6cd8,2568ace0
+root,bitwise_shift_mix,五组性能程序,9,15,1.6666666666666667,0,0,0.0,0.0,0,0,0,0,0,0,0,0,0,0,6,11,5,4,2,0,0,1,2baf6cda,2468afe0
+root,hazard_directed,定向冒险覆盖程序,108,138,1.2777777777777777,14,12,10.144927536231885,12.962962962962964,9,5,5,2,2,0,7,7,2,6,30,38,14,11,3,5,5,9,5ec50e0d,f15b2914
+split,code_hex,五组性能程序,567,575,1.0141093474426808,0,0,0.0,0.0,0,0,0,0,0,0,0,0,0,2,366,550,184,181,4,180,1,2,ea60604d,a468adb7
+split,sum_1_to_10,五组性能程序,45,62,1.3777777777777778,0,0,0.0,0.0,0,0,0,0,0,0,0,0,0,1,12,13,0,1,0,1,11,0,16af6cd8,24b4ace0
+split,memory_dependency,五组性能程序,8,16,2.0,2,2,12.5,25.0,0,2,0,0,0,0,2,0,0,0,5,5,3,2,0,0,0,3,076f6cd8,a468ac39
+split,branch_select_countdown,五组性能程序,60,86,1.4333333333333333,1,1,1.1627906976744187,1.6666666666666667,1,0,1,0,0,0,0,1,0,1,19,20,0,0,0,2,18,0,17af6cd8,2568ace0
+split,bitwise_shift_mix,五组性能程序,9,15,1.6666666666666667,0,0,0.0,0.0,0,0,0,0,0,0,0,0,0,0,6,11,5,4,2,0,0,1,2baf6cda,2468afe0
+split,hazard_directed,定向冒险覆盖程序,108,138,1.2777777777777777,14,12,10.144927536231885,12.962962962962964,9,5,5,2,2,0,7,7,2,6,30,38,14,11,3,5,5,9,5ec50e0d,f15b2914
+root,五组加权合计,汇总,689,754,1.0943396226415094,3,3,0.3978779840848806,0.43541364296081275,1,2,1,0,0,0,2,1,0,4,408,599,192,188,6,183,30,6,-,-

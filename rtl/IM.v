@@ -13,6 +13,7 @@ module IM(
     localparam [31:0] PIPELINE_NOP = 32'h0000_0013;
 
     wire read_en;
+    wire sram_req;
     wire [63:0] sram_q;
     wire [63:0] sram_d;
     wire [63:0] sram_bweb;
@@ -23,6 +24,7 @@ module IM(
     reg [31:0] hold_ins;
 
     assign read_en = !rst && InsMemRW && PCWrite;
+    assign sram_req = InsMemRW && PCWrite;
     assign sram_d = 64'b0;
     assign sram_bweb = 64'hffff_ffff_ffff_ffff;
     assign sram_addr = {1'b0, addr};
@@ -50,7 +52,7 @@ module IM(
 
     TS1N65LPLL2048X64M8 U_IM_SRAM(
         .CLK(clk),
-        .CEB(1'b0),
+        .CEB(~sram_req),
         .WEB(1'b1),
         .A(sram_addr),
         .D(sram_d),

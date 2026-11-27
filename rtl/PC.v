@@ -16,16 +16,14 @@ module PC(
     output reg ifid_predict_taken,
     output [31:0] if_req_pc
 );
-    reg [31:0] req_pc;
     reg req_valid;
 
-    assign if_req_pc = req_pc;
+    assign if_req_pc = PC;
 
     always @(posedge clk or posedge rst) begin
         if (rst) begin
             PC <= 32'hffff_fffc;
-            req_pc <= 32'b0;
-            req_valid <= 1'b1;
+            req_valid <= 1'b0;
             ifid_PC <= 32'b0;
             ifid_PCA4 <= 32'b0;
             ifid_valid <= 1'b0;
@@ -37,18 +35,16 @@ module PC(
                 ifid_predict_taken <= 1'b0;
             end
             else if (PCWrite) begin
-                ifid_PC <= req_pc;
-                ifid_PCA4 <= req_pc + 32'd4;
+                ifid_PC <= PC;
+                ifid_PCA4 <= PC + 32'd4;
                 ifid_valid <= req_valid;
                 ifid_predict_taken <= PredictTaken;
             end
 
             if (PCWrite) begin
                 PC <= NPC;
-                req_pc <= NPC;
                 req_valid <= 1'b1;
             end
         end
     end
 endmodule
-

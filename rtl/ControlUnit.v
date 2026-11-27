@@ -80,6 +80,7 @@ module ControlUnit(
     reg id_uses_rs1;
     reg id_uses_rs2;
     reg id_is_ctrl_flow;
+    reg id_is_jump;
     reg load_use_stall;
     reg exmem_load_use_stall;
     reg branch_data_stall;
@@ -214,6 +215,9 @@ module ControlUnit(
                       (opcode == `INSTR_SW_OP) ||
                       (opcode == `INSTR_BTYPE_OP);
         id_is_ctrl_flow = (opcode == `INSTR_BTYPE_OP) || (opcode == `INSTR_JALR_OP);
+        id_is_jump = ifid_valid &&
+                     ((opcode == `INSTR_JAL_OP) ||
+                      ((opcode == `INSTR_JALR_OP) && (Funct3 == 3'b000)));
 
         load_use_stall = ifid_valid &&
                          idex_valid &&
@@ -223,7 +227,14 @@ module ControlUnit(
                          ((id_uses_rs1 && (rs1_curr == idex_WR_in)) ||
                           (id_uses_rs2 && (rs2_curr == idex_WR_in)));
 
-        exmem_load_use_stall = 1'b0;
+        exmem_load_use_stall = ifid_valid &&
+                               id_is_ctrl_flow &&
+                               exmem_valid &&
+                               exmem_RFWrite_in &&
+                               (exmem_WDSel_in == `WDSel_FromMEM) &&
+                               (exmem_WR_in != 5'b0) &&
+                               ((id_uses_rs1 && (rs1_curr == exmem_WR_in)) ||
+                                (id_uses_rs2 && (rs2_curr == exmem_WR_in)));
 
         branch_data_stall = ifid_valid &&
                             id_is_ctrl_flow &&
@@ -256,8 +267,8 @@ module ControlUnit(
         WDSel = memwb_valid ? memwb_WDSel_in : `WDSel_FromALU;
         ALUOp = idex_ALUOp_in;
         ALUCtrl = idex_ALUCtrl_in;
-        PipeFlushIDEX = stall || PipeRedirect;
-        BranchStall = branch_data_stall;
+        PipeFlushIDEX = stall || (PipeRedirect && !id_is_jump);
+        BranchStall = branch_data_stall || exmem_load_use_stall;
         exmem_forward_value = (exmem_WDSel_in == `WDSel_FromPC) ? exmem_PCA4_in : exmem_ALU_in;
     end
 

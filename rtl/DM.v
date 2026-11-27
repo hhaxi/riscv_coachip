@@ -97,7 +97,7 @@ module DM(
 
     TS1N65LPLL2048X64M8 U_DM_SRAM(
         .CLK(clk),
-        .CEB(1'b0),
+        .CEB(~ex_mem_req),
         .WEB(~write_en),
         .A(sram_addr),
         .D(sram_d),

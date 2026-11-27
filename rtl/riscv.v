@@ -68,11 +68,22 @@ module riscv(
     wire idex_pipe_en;
     wire exmem_pipe_en;
 
+    reg [1:0] rst_sr;
+    wire rst_sync;
+
+    always @(posedge clk or posedge rst) begin
+        if (rst) begin
+            rst_sr <= 2'b11;
+        end else begin
+            rst_sr <= {rst_sr[0], 1'b0};
+        end
+    end
+    assign rst_sync = rst_sr[1];
 
 
     ControlUnit U_ControlUnit(
         .clk(clk),
-        .rst(rst),
+        .rst(rst_sync),
         .zero(zero),
         .opcode(opcode),
         .Funct7(Funct7),
@@ -138,7 +149,7 @@ module riscv(
 
     PC U_PC(
         .clk(clk),
-        .rst(rst),
+        .rst(rst_sync),
         .PCWrite(PCWrite),
         .NPC(NPC),
         .PipeFlush(PipeRedirect),
@@ -153,7 +164,7 @@ module riscv(
 
     NPC U_NPC(
         .clk(clk),
-        .rst(rst),
+        .rst(rst_sync),
         .PC(PC),
         .PCA4(PCA4),
         .NPC(NPC),
@@ -200,7 +211,7 @@ module riscv(
 
     IM U_IM(
         .clk(clk),
-        .rst(rst),
+        .rst(rst_sync),
         .InsMemRW(InsMemRW),
         .PCWrite(PCWrite),
         .addr(NPC[11:2]),
@@ -209,7 +220,7 @@ module riscv(
 
     IR U_IR(
         .clk(clk),
-        .rst(rst),
+        .rst(rst_sync),
         .IRWrite(IRWrite),
         .PipeFlush(PipeRedirect),
         .in_ins(in_ins),
@@ -257,7 +268,7 @@ module riscv(
 
     Flopr U_A(
         .clk(clk),
-        .rst(rst),
+        .rst(rst_sync),
         .in_data(RD1),
         .PipeFlush(PipeFlushIDEX),
         .PipeEn(idex_pipe_en),
@@ -324,7 +335,7 @@ module riscv(
 
     Flopr U_B(
         .clk(clk),
-        .rst(rst),
+        .rst(rst_sync),
         .in_data(RD2),
         .PipeFlush(PipeFlushIDEX),
         .PipeEn(idex_pipe_en),
@@ -413,7 +424,7 @@ module riscv(
 
     Flopr U_ALUOut(
         .clk(clk),
-        .rst(rst),
+        .rst(rst_sync),
         .in_data(ALU_result),
         .PipeFlush(1'b0),
         .PipeEn(exmem_pipe_en),
@@ -485,7 +496,7 @@ module riscv(
         .clk(clk),
         .DMCtrl(DMCtrl),
         .RD(RD),
-        .rst(rst),
+        .rst(rst_sync),
         .PipeWD(exmem_store_data),
         .PipeValid(exmem_valid),
         .PipeRFWrite(exmem_RFWrite),

@@ -1,0 +1,116 @@
+PC=0x0000  20000093  // addi  x1, x0, 512                  // data base
+PC=0x0004  07b00013  // addi  x0, x0, 123                  // x0 write must be ignored
+PC=0x0008  fff06013  // ori  x0, x0, -1                    // x0 write must still be ignored
+PC=0x000C  00000533  // add   x10, x0, x0                  // x10 = 0 if x0 is hardwired
+PC=0x0010  00100113  // addi  x2, x0, 1                    // constant 1
+PC=0x0014  01f00193  // addi  x3, x0, 31                   // shift amount 31
+PC=0x0018  00311233  // sll   x4, x2, x3                   // 0x80000000
+PC=0x001C  fff20293  // addi  x5, x4, -1                   // 0x7fffffff
+PC=0x0020  002285b3  // add   x11, x5, x2                  // overflow wrap to 0x80000000
+PC=0x0024  40220633  // sub   x12, x4, x2                  // overflow wrap to 0x7fffffff
+PC=0x0028  403256b3  // sra   x13, x4, x3                  // signed shift right negative
+PC=0x002C  00325733  // srl   x14, x4, x3                  // logical shift right negative
+PC=0x0030  02000313  // addi  x6, x0, 32                   // shift amount masks to zero
+PC=0x0034  12306393  // ori  x7, x0, 291                   // positive ORI immediate
+PC=0x0038  006397b3  // sll   x15, x7, x6                  // left shift by 32 -> shift by 0
+PC=0x003C  00625833  // srl   x16, x4, x6                  // right shift by 32 -> shift by 0
+PC=0x0040  fff00413  // addi  x8, x0, -1                   // all ones
+PC=0x0044  005478b3  // and   x17, x8, x5                  // and result
+PC=0x0048  0042e933  // or   x18, x5, x4                   // or result
+PC=0x004C  0082c9b3  // xor   x19, x5, x8                  // xor result
+PC=0x0050  00500a13  // addi  x20, x0, 5                   // RAW chain seed
+PC=0x0054  014a0a33  // add   x20, x20, x20                // EX/MEM forward
+PC=0x0058  014a0a33  // add   x20, x20, x20                // continuous RAW forward
+PC=0x005C  007a0a93  // addi  x21, x20, 7                  // forward into addi
+PC=0x0060  014a8b33  // add   x22, x21, x20                // dependent add
+PC=0x0064  415b0bb3  // sub   x23, x22, x21                // dependent sub
+PC=0x0068  0140a023  // sw    x20, 0(x1)                   // store RAW-chain value
+PC=0x006C  05500113  // addi  x2, x0, 85                   // store-data forward source
+PC=0x0070  0020a223  // sw    x2, 4(x1)                    // store data from previous addi
+PC=0x0074  00808193  // addi  x3, x1, 8                    // store-address forward source
+PC=0x0078  0021a023  // sw    x2, 0(x3)                    // store address from previous addi
+PC=0x007C  0000a203  // lw    x4, 0(x1)                    // load stored word
+PC=0x0080  00220c33  // add   x24, x4, x2                  // load-use hazard into ALU
+PC=0x0084  0040a283  // lw    x5, 4(x1)                    // load for immediate use
+PC=0x0088  00128c93  // addi  x25, x5, 1                   // load-use hazard into addi
+PC=0x008C  0080a303  // lw    x6, 8(x1)                    // load for store data
+PC=0x0090  0060a623  // sw    x6, 12(x1)                   // load-use hazard into sw data
+PC=0x0094  00c0ad03  // lw    x26, 12(x1)                  // sw then lw readback
+PC=0x0098  00000f13  // addi  x30, x0, 0                   // control-flow signature flags
+PC=0x009C  00a00113  // addi  x2, x0, 10                   // branch operand
+PC=0x00A0  00a00193  // addi  x3, x0, 10                   // branch operand
+PC=0x00A4  00310463  // beq   x2, x3, beq_taken_ok         // beq taken  -> target PC=0x0AC
+PC=0x00A8  001f6f13  // ori  x30, x30, 1                   // wrong path after taken beq
+PC=0x00AC  002f6f13  // ori  x30, x30, 2                   // taken beq reached
+PC=0x00B0  00311663  // bne   x2, x3, bne_bad_taken        // bne not taken  -> target PC=0x0BC
+PC=0x00B4  004f6f13  // ori  x30, x30, 4                   // not-taken bne path
+PC=0x00B8  0080006f  // jal   x0, bne_not_taken_ok         // skip bne bad block  -> target PC=0x0C0
+PC=0x00BC  008f6f13  // ori  x30, x30, 8                   // wrong path for bne not taken
+PC=0x00C0  00b00213  // addi  x4, x0, 11                   // unequal branch operand
+PC=0x00C4  00411463  // bne   x2, x4, bne_taken_ok         // bne taken  -> target PC=0x0CC
+PC=0x00C8  010f6f13  // ori  x30, x30, 16                  // wrong path after taken bne
+PC=0x00CC  020f6f13  // ori  x30, x30, 32                  // taken bne reached
+PC=0x00D0  00410663  // beq   x2, x4, beq_bad_taken        // beq not taken  -> target PC=0x0DC
+PC=0x00D4  040f6f13  // ori  x30, x30, 64                  // not-taken beq path
+PC=0x00D8  0080006f  // jal   x0, beq_not_taken_ok         // skip beq bad block  -> target PC=0x0E0
+PC=0x00DC  080f6f13  // ori  x30, x30, 128                 // wrong path for beq not taken
+PC=0x00E0  00700113  // addi  x2, x0, 7                    // branch RAW operand
+PC=0x00E4  00700193  // addi  x3, x0, 7                    // branch RAW operand from previous inst
+PC=0x00E8  00310463  // beq   x2, x3, branch_raw_ok        // branch depends on fresh addi  -> target PC=0x0F0
+PC=0x00EC  011f0f13  // addi  x30, x30, 17                 // wrong path for branch RAW
+PC=0x00F0  200f6f13  // ori  x30, x30, 512                 // branch RAW reached
+PC=0x00F4  05500293  // addi  x5, x0, 85                   // expected loaded value
+PC=0x00F8  0040a203  // lw    x4, 4(x1)                    // load before branch
+PC=0x00FC  00520463  // beq   x4, x5, load_branch_ok       // load-use hazard into branch  -> target PC=0x104
+PC=0x0100  013f0f13  // addi  x30, x30, 19                 // wrong path for load branch
+PC=0x0104  400f6f13  // ori  x30, x30, 1024                // load branch reached
+PC=0x0108  00000d93  // addi  x27, x0, 0                   // loop counter
+PC=0x010C  00700113  // addi  x2, x0, 7                    // loop limit
+PC=0x0110  001d8d93  // addi  x27, x27, 1                  // loop increment
+PC=0x0114  fe2d9ee3  // bne   x27, x2, loop_bne            // taken repeatedly, then not taken  -> target PC=0x110
+PC=0x0118  00c00e6f  // jal   x28, jal_target              // jal link and redirect  -> target PC=0x124
+PC=0x011C  01ff0f13  // addi  x30, x30, 31                 // wrong path after jal
+PC=0x0120  01ff0f13  // addi  x30, x30, 31                 // wrong path after jal
+PC=0x0124  000e0293  // addi  x5, x28, 0                   // use jal link immediately at target
+PC=0x0128  11c00313  // addi  x6, x0, 284                  // expected jal link
+PC=0x012C  00628463  // beq   x5, x6, jal_link_ok          // verify jal PC+4 link  -> target PC=0x134
+PC=0x0130  015f0f13  // addi  x30, x30, 21                 // jal link mismatch flag
+PC=0x0134  080f6f13  // ori  x30, x30, 128                 // jal target reached
+PC=0x0138  14500213  // addi  x4, x0, 325                  // odd jalr target address
+PC=0x013C  00020ee7  // jalr  x29, 0(x4)                   // jalr clears bit 0 and writes link
+PC=0x0140  01df0f13  // addi  x30, x30, 29                 // wrong path after jalr
+PC=0x0144  000e8293  // addi  x5, x29, 0                   // use jalr link immediately
+PC=0x0148  14000313  // addi  x6, x0, 320                  // expected jalr link
+PC=0x014C  00628463  // beq   x5, x6, jalr_link_ok         // verify jalr PC+4 link  -> target PC=0x154
+PC=0x0150  017f0f13  // addi  x30, x30, 23                 // jalr link mismatch flag
+PC=0x0154  100f6f13  // ori  x30, x30, 256                 // jalr target reached
+PC=0x0158  0080006f  // jal   x0, jump_a                   // first consecutive jump  -> target PC=0x160
+PC=0x015C  003f0f13  // addi  x30, x30, 3                  // wrong path after jump
+PC=0x0160  0080006f  // jal   x0, jump_b                   // second consecutive jump  -> target PC=0x168
+PC=0x0164  005f0f13  // addi  x30, x30, 5                  // wrong path after jump
+PC=0x0168  009f0f13  // addi  x30, x30, 9                  // consecutive jumps reached
+PC=0x016C  7af00f93  // addi  x31, x0, 1967                // final checked register
+PC=0x0170  10a0a023  // sw    x10, 256(x1)                 // signature store x10
+PC=0x0174  10b0a223  // sw    x11, 260(x1)                 // signature store x11
+PC=0x0178  10c0a423  // sw    x12, 264(x1)                 // signature store x12
+PC=0x017C  10d0a623  // sw    x13, 268(x1)                 // signature store x13
+PC=0x0180  10e0a823  // sw    x14, 272(x1)                 // signature store x14
+PC=0x0184  10f0aa23  // sw    x15, 276(x1)                 // signature store x15
+PC=0x0188  1100ac23  // sw    x16, 280(x1)                 // signature store x16
+PC=0x018C  1110ae23  // sw    x17, 284(x1)                 // signature store x17
+PC=0x0190  1320a023  // sw    x18, 288(x1)                 // signature store x18
+PC=0x0194  1330a223  // sw    x19, 292(x1)                 // signature store x19
+PC=0x0198  1340a423  // sw    x20, 296(x1)                 // signature store x20
+PC=0x019C  1350a623  // sw    x21, 300(x1)                 // signature store x21
+PC=0x01A0  1360a823  // sw    x22, 304(x1)                 // signature store x22
+PC=0x01A4  1370aa23  // sw    x23, 308(x1)                 // signature store x23
+PC=0x01A8  1380ac23  // sw    x24, 312(x1)                 // signature store x24
+PC=0x01AC  1390ae23  // sw    x25, 316(x1)                 // signature store x25
+PC=0x01B0  15a0a023  // sw    x26, 320(x1)                 // signature store x26
+PC=0x01B4  15b0a223  // sw    x27, 324(x1)                 // signature store x27
+PC=0x01B8  15c0a423  // sw    x28, 328(x1)                 // signature store x28
+PC=0x01BC  15d0a623  // sw    x29, 332(x1)                 // signature store x29
+PC=0x01C0  15e0a823  // sw    x30, 336(x1)                 // signature store x30
+PC=0x01C4  15f0aa23  // sw    x31, 340(x1)                 // signature store x31
+PC=0x01C8  5a500493  // addi  x9, x0, 1445                 // done sentinel value
+PC=0x01CC  1490ac23  // sw    x9, 344(x1)                  // done sentinel store

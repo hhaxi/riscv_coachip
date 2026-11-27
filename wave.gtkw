@@ -1,0 +1,181 @@
+[*]
+[*] GTKWave save file for tb_wave (stress test)
+[*] Wed Jul 15 2026
+[*]
+[dumpfile] "wave.vcd"
+[timestart] 0
+[timestop] 2500
+[size] 1600 900
+[pos] -1 -1
+*-4.000000 0 0 0 0
+[sst_width] 260
+[signals_width] 260
+[treeopen] tb_wave.
+[treeopen] tb_wave.dut.
+
+@c00200
+-00 TB / clock-reset
+@28
+tb_wave.clk
+tb_wave.rst
+@22
+tb_wave.cycle[31:0]
+@1401200
+-00 TB / clock-reset
+
+@c00200
+-01 Stage PC / instruction word
+@22
+tb_wave.if_req_pc[31:0]
+tb_wave.if_req_inst[31:0]
+tb_wave.id_pc[31:0]
+tb_wave.id_inst[31:0]
+tb_wave.ex_pc[31:0]
+tb_wave.ex_inst[31:0]
+tb_wave.mem_pc[31:0]
+tb_wave.mem_inst[31:0]
+tb_wave.wb_pc[31:0]
+tb_wave.wb_inst[31:0]
+@1401200
+-01 Stage PC / instruction word
+
+@c00200
+-02 Stage instruction names (right-click -> Data Format -> ASCII)
+@22
+tb_wave.if_name[127:0]
+tb_wave.id_name[127:0]
+tb_wave.ex_name[127:0]
+tb_wave.mem_name[127:0]
+tb_wave.wb_name[127:0]
+@1401200
+-02 Stage instruction names (right-click -> Data Format -> ASCII)
+
+@c00200
+-03 Valid / flush / stall
+@28
+tb_wave.dut.ifid_valid
+tb_wave.dut.idex_valid
+tb_wave.dut.exmem_valid
+tb_wave.dut.memwb_valid
+tb_wave.dut.PCWrite
+tb_wave.dut.IRWrite
+tb_wave.dut.PipeRedirect
+tb_wave.dut.PipeFlushIDEX
+tb_wave.dut.BranchStall
+tb_wave.dut.U_ControlUnit.stall
+tb_wave.dut.U_ControlUnit.load_use_stall
+tb_wave.dut.U_ControlUnit.exmem_load_use_stall
+tb_wave.dut.U_ControlUnit.branch_data_stall
+@1401200
+-03 Valid / flush / stall
+
+@c00200
+-04 Decode fields
+@22
+tb_wave.dut.opcode[6:0]
+tb_wave.dut.Funct3[2:0]
+tb_wave.dut.Funct7[6:0]
+tb_wave.dut.rs1[4:0]
+tb_wave.dut.rs2[4:0]
+tb_wave.dut.rd[4:0]
+tb_wave.dut.Imm32[31:0]
+tb_wave.dut.Offset[11:0]
+tb_wave.dut.Offset20[20:1]
+@1401200
+-04 Decode fields
+
+@c00200
+-05 Execute / forwarding
+@22
+tb_wave.dut.A[31:0]
+tb_wave.dut.B[31:0]
+tb_wave.dut.ForwardValueA[31:0]
+tb_wave.dut.ForwardValueB[31:0]
+tb_wave.dut.ALU_result[31:0]
+tb_wave.dut.Addr_result[31:0]
+tb_wave.dut.StoreData_ex[31:0]
+@28
+tb_wave.dut.zero
+@1401200
+-05 Execute / forwarding
+
+@c00200
+-06 Writeback
+@28
+tb_wave.dut.RFWrite
+tb_wave.dut.DMCtrl
+tb_wave.dut.memwb_RFWrite
+@22
+tb_wave.dut.WR[4:0]
+tb_wave.dut.WD[31:0]
+tb_wave.dut.RD[31:0]
+tb_wave.dut.memwb_WR[4:0]
+tb_wave.dut.memwb_WDSel[1:0]
+tb_wave.dut.memwb_ALU_result[31:0]
+@1401200
+-06 Writeback
+
+@c00200
+-07 Branch Prediction (BTB / NPC)
+@28
+tb_wave.dut.U_NPC.is_jal_id
+tb_wave.dut.U_NPC.is_jalr_id
+tb_wave.dut.U_NPC.is_btype_id
+tb_wave.dut.U_NPC.branch_taken_id
+tb_wave.dut.U_NPC.branch_mispredict_id
+tb_wave.dut.U_NPC.btb_hit
+tb_wave.dut.fetch_predict_taken
+tb_wave.dut.ifid_predict_taken
+@22
+tb_wave.dut.U_NPC.btb_valid
+tb_wave.dut.U_NPC.btb_pc[31:0]
+tb_wave.dut.U_NPC.btb_target[31:0]
+tb_wave.dut.U_NPC.actual_target_id[31:0]
+tb_wave.dut.PC[31:0]
+tb_wave.dut.NPC[31:0]
+@1401200
+-07 Branch Prediction (BTB / NPC)
+
+@c00200
+-08 GPR x00-x15
+@22
+tb_wave.rf_x00[31:0]
+tb_wave.rf_x01[31:0]
+tb_wave.rf_x02[31:0]
+tb_wave.rf_x03[31:0]
+tb_wave.rf_x04[31:0]
+tb_wave.rf_x05[31:0]
+tb_wave.rf_x06[31:0]
+tb_wave.rf_x07[31:0]
+tb_wave.rf_x08[31:0]
+tb_wave.rf_x09[31:0]
+tb_wave.rf_x10[31:0]
+tb_wave.rf_x11[31:0]
+tb_wave.rf_x12[31:0]
+tb_wave.rf_x13[31:0]
+tb_wave.rf_x14[31:0]
+tb_wave.rf_x15[31:0]
+@1401200
+-08 GPR x00-x15
+
+@c00200
+-09 GPR x16-x31
+@22
+tb_wave.rf_x16[31:0]
+tb_wave.rf_x17[31:0]
+tb_wave.rf_x18[31:0]
+tb_wave.rf_x19[31:0]
+tb_wave.rf_x20[31:0]
+tb_wave.rf_x21[31:0]
+tb_wave.rf_x22[31:0]
+tb_wave.rf_x23[31:0]
+tb_wave.rf_x24[31:0]
+tb_wave.rf_x25[31:0]
+tb_wave.rf_x26[31:0]
+tb_wave.rf_x27[31:0]
+tb_wave.rf_x28[31:0]
+tb_wave.rf_x29[31:0]
+tb_wave.rf_x30[31:0]
+tb_wave.rf_x31[31:0]
+@1401200
+-09 GPR x16-x31

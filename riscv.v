@@ -32,17 +32,6 @@
 `define ALUOp_SRA  4'b0111
 `define ALUOp_SLL  4'b1000
 `define ALUOp_SRL  4'b1001
-`define ALUOp_BR   4'b1010
-
-`define ALUCtrl_ADD 9'b000000001
-`define ALUCtrl_SUB 9'b000000010
-`define ALUCtrl_AND 9'b000000100
-`define ALUCtrl_OR  9'b000001000
-`define ALUCtrl_XOR 9'b000010000
-`define ALUCtrl_SRA 9'b000100000
-`define ALUCtrl_SLL 9'b001000000
-`define ALUCtrl_SRL 9'b010000000
-`define ALUCtrl_BR  9'b100000000
 
 // RF control signal
 `define RegSel_rd   2'b00
@@ -102,14 +91,12 @@ module riscv(
     wire RFWrite, DMCtrl, PCWrite, IRWrite, InsMemRW, ExtSel, zero, ALUSrcA;
     wire [1:0] ALUSrcB, NPCOp, WDSel, RegSel;
     wire [3:0] ALUOp;
-    wire [8:0] ALUCtrl;
     wire Dec_RFWrite, Dec_DMCtrl, Dec_ALUSrcA;
-    wire [1:0] Dec_ALUSrcB, Dec_NPCOp, Dec_WDSel;
+    wire [1:0] Dec_ALUSrcB, Dec_WDSel;
     wire [3:0] Dec_ALUOp;
-    wire [8:0] Dec_ALUCtrl;
 
     wire PipeFlushIDEX;
-    wire [31:0] ForwardValueA, ForwardValueB, WBHoldValue;
+    wire [31:0] ForwardValueA, ForwardValueB;
 
     wire [6:0] opcode;
     wire [2:0] Funct3;
@@ -120,11 +107,11 @@ module riscv(
     wire [20:1] Offset20;
     wire [11:0] Offset;
 
-    wire [31:0] PC, NPC, PCA4, if_req_pc;
+    wire [31:0] PC, NPC, PCA4;
     wire [31:0] in_ins, out_ins;
     wire [31:0] RD1, RD2, RD1_r, RD2_r;
     wire [31:0] WD, A, B;
-    wire [31:0] ALU_result, ALU_result_r, ALU_result_dm_r, Addr_result;
+    wire [31:0] ALU_result, ALU_result_r, Addr_result;
     wire [31:0] RD;
     wire [31:0] StoreData_ex;
     wire [4:0] WR;
@@ -134,18 +121,14 @@ module riscv(
     wire [31:0] ifid_PC, ifid_PCA4;
     wire ifid_valid;
 
-    wire [31:0] idex_PC, idex_PCA4, idex_Imm32;
+    wire [31:0] idex_PCA4, idex_Imm32;
     wire [11:0] idex_Offset;
-    wire [20:1] idex_Offset20;
-    wire [6:0] idex_opcode;
-    wire [2:0] idex_Funct3;
     wire [4:0] idex_rs1, idex_rs2, idex_WR;
     wire idex_valid, idex_RFWrite, idex_DMCtrl, idex_ALUSrcA;
-    wire [1:0] idex_ALUSrcB, idex_NPCOp, idex_WDSel;
+    wire [1:0] idex_ALUSrcB, idex_WDSel;
     wire [3:0] idex_ALUOp;
-    wire [8:0] idex_ALUCtrl;
 
-    wire [31:0] exmem_PCA4, exmem_store_data;
+    wire [31:0] exmem_PCA4;
     wire [4:0] exmem_WR;
     wire [1:0] exmem_WDSel;
     wire exmem_valid, exmem_RFWrite, exmem_DMCtrl;
@@ -160,11 +143,27 @@ module riscv(
     wire idex_pipe_en;
     wire exmem_pipe_en;
 
+    wire rst_sync;
+
+    assign opcode   = out_ins[6:0];
+    assign Funct3   = out_ins[14:12];
+    assign Funct7   = out_ins[31:25];
+    assign rs1      = out_ins[19:15];
+    assign rs2      = out_ins[24:20];
+    assign rd       = out_ins[11:7];
+    assign Imm12    = out_ins[31:20];
+
+    assign Offset20 = {out_ins[31], out_ins[19:12], out_ins[20], out_ins[30:21]};
+    assign Offset = (opcode == `INSTR_BTYPE_OP) ? {out_ins[31], out_ins[7], out_ins[30:25], out_ins[11:8]} :
+                    (opcode == `INSTR_SW_OP)    ? {out_ins[31:25], out_ins[11:7]} :
+                    Imm12;
+
 
 
     ControlUnit U_ControlUnit(
         .clk(clk),
         .rst(rst),
+        .rst_sync(rst_sync),
         .zero(zero),
         .opcode(opcode),
         .Funct7(Funct7),
@@ -176,10 +175,8 @@ module riscv(
         .idex_RFWrite_in(idex_RFWrite),
         .idex_ALUSrcA_in(idex_ALUSrcA),
         .idex_ALUSrcB_in(idex_ALUSrcB),
-        .idex_NPCOp_in(idex_NPCOp),
         .idex_WDSel_in(idex_WDSel),
         .idex_ALUOp_in(idex_ALUOp),
-        .idex_ALUCtrl_in(idex_ALUCtrl),
         .idex_rs1_in(idex_rs1),
         .idex_rs2_in(idex_rs2),
         .idex_WR_in(idex_WR),
@@ -202,10 +199,8 @@ module riscv(
         .Dec_DMCtrl(Dec_DMCtrl),
         .Dec_ALUSrcA(Dec_ALUSrcA),
         .Dec_ALUSrcB(Dec_ALUSrcB),
-        .Dec_NPCOp(Dec_NPCOp),
         .Dec_WDSel(Dec_WDSel),
         .Dec_ALUOp(Dec_ALUOp),
-        .Dec_ALUCtrl(Dec_ALUCtrl),
         .PCWrite(PCWrite),
         .InsMemRW(InsMemRW),
         .IRWrite(IRWrite),
@@ -218,11 +213,9 @@ module riscv(
         .NPCOp(NPCOp),
         .WDSel(WDSel),
         .ALUOp(ALUOp),
-        .ALUCtrl(ALUCtrl),
         .PipeFlushIDEX(PipeFlushIDEX),
         .ForwardValueA(ForwardValueA),
         .ForwardValueB(ForwardValueB),
-        .WBHoldValue(WBHoldValue),
         .BranchStall(BranchStall),
         .idex_pipe_en(idex_pipe_en),
         .exmem_pipe_en(exmem_pipe_en)
@@ -230,7 +223,7 @@ module riscv(
 
     PC U_PC(
         .clk(clk),
-        .rst(rst),
+        .rst(rst_sync),
         .PCWrite(PCWrite),
         .NPC(NPC),
         .PipeFlush(PipeRedirect),
@@ -239,28 +232,15 @@ module riscv(
         .ifid_PC(ifid_PC),
         .ifid_PCA4(ifid_PCA4),
         .ifid_valid(ifid_valid),
-        .ifid_predict_taken(ifid_predict_taken),
-        .if_req_pc(if_req_pc)
+        .ifid_predict_taken(ifid_predict_taken)
     );
 
     NPC U_NPC(
         .clk(clk),
-        .rst(rst),
+        .rst(rst_sync),
         .PC(PC),
         .PCA4(PCA4),
         .NPC(NPC),
-        .zero(zero),
-        .idex_PC(idex_PC),
-        .idex_PCA4(idex_PCA4),
-        .idex_Offset(idex_Offset),
-        .idex_Offset20(idex_Offset20),
-        .idex_Imm32(idex_Imm32),
-        .idex_opcode(idex_opcode),
-        .idex_Funct3(idex_Funct3),
-        .idex_valid(idex_valid),
-        .rs_ex(A),
-        .if_PC(32'b0),
-        .if_inst(32'b0),
         .id_PC(ifid_PC),
         .id_PCA4(ifid_PCA4),
         .id_Offset(Offset),
@@ -292,7 +272,7 @@ module riscv(
 
     IM U_IM(
         .clk(clk),
-        .rst(rst),
+        .rst(rst_sync),
         .InsMemRW(InsMemRW),
         .PCWrite(PCWrite),
         .addr(NPC[11:2]),
@@ -301,20 +281,11 @@ module riscv(
 
     IR U_IR(
         .clk(clk),
-        .rst(rst),
+        .rst(rst_sync),
         .IRWrite(IRWrite),
         .PipeFlush(PipeRedirect),
         .in_ins(in_ins),
-        .out_ins(out_ins),
-        .opcode(opcode),
-        .Funct3(Funct3),
-        .Funct7(Funct7),
-        .rs1(rs1),
-        .rs2(rs2),
-        .rd(rd),
-        .Imm12(Imm12),
-        .Offset20(Offset20),
-        .Offset(Offset)
+        .out_ins(out_ins)
     );
 
     RF U_RF(
@@ -349,11 +320,11 @@ module riscv(
 
     Flopr U_A(
         .clk(clk),
-        .rst(rst),
+        .rst(rst_sync),
         .in_data(RD1),
         .PipeFlush(PipeFlushIDEX),
         .PipeEn(idex_pipe_en),
-        .A_PC_in(ifid_PC),
+        .PayloadValidIn(ifid_valid),
         .A_PCA4_in(ifid_PCA4),
         .A_rs1_in(rs1),
         .A_valid_in(ifid_valid),
@@ -362,16 +333,11 @@ module riscv(
         .A_ALUSrcA_in(Dec_ALUSrcA),
         .B_Imm32_in(32'b0),
         .B_Offset_in(12'b0),
-        .B_Offset20_in(20'b0),
-        .B_opcode_in(7'b0),
-        .B_Funct3_in(3'b0),
         .B_rs2_in(5'b0),
         .B_WR_in(5'b0),
         .B_ALUSrcB_in(`ALUSrcB_B),
-        .B_NPCOp_in(`NPC_PC),
         .B_WDSel_in(`WDSel_FromALU),
         .B_ALUOp_in(`ALUOp_ADD),
-        .B_ALUCtrl_in(`ALUCtrl_ADD),
         .EX_PCA4_in(32'b0),
         .EX_store_data_in(32'b0),
         .EX_WR_in(5'b0),
@@ -380,7 +346,6 @@ module riscv(
         .EX_RFWrite_in(1'b0),
         .EX_DMCtrl_in(`DMCtrl_RD),
         .out_data(RD1_r),
-        .A_PC_out(idex_PC),
         .A_PCA4_out(idex_PCA4),
         .A_rs1_out(idex_rs1),
         .A_valid_out(idex_valid),
@@ -389,16 +354,11 @@ module riscv(
         .A_ALUSrcA_out(idex_ALUSrcA),
         .B_Imm32_out(),
         .B_Offset_out(),
-        .B_Offset20_out(),
-        .B_opcode_out(),
-        .B_Funct3_out(),
         .B_rs2_out(),
         .B_WR_out(),
         .B_ALUSrcB_out(),
-        .B_NPCOp_out(),
         .B_WDSel_out(),
         .B_ALUOp_out(),
-        .B_ALUCtrl_out(),
         .EX_PCA4_out(),
         .EX_store_data_out(),
         .EX_WR_out(),
@@ -416,11 +376,11 @@ module riscv(
 
     Flopr U_B(
         .clk(clk),
-        .rst(rst),
+        .rst(rst_sync),
         .in_data(RD2),
         .PipeFlush(PipeFlushIDEX),
         .PipeEn(idex_pipe_en),
-        .A_PC_in(32'b0),
+        .PayloadValidIn(ifid_valid),
         .A_PCA4_in(32'b0),
         .A_rs1_in(5'b0),
         .A_valid_in(1'b0),
@@ -429,16 +389,11 @@ module riscv(
         .A_ALUSrcA_in(`ALUSrcA_A),
         .B_Imm32_in(Imm32),
         .B_Offset_in(Offset),
-        .B_Offset20_in(Offset20),
-        .B_opcode_in(opcode),
-        .B_Funct3_in(Funct3),
         .B_rs2_in(rs2),
         .B_WR_in(WR_d),
         .B_ALUSrcB_in(Dec_ALUSrcB),
-        .B_NPCOp_in(Dec_NPCOp),
         .B_WDSel_in(Dec_WDSel),
         .B_ALUOp_in(Dec_ALUOp),
-        .B_ALUCtrl_in(Dec_ALUCtrl),
         .EX_PCA4_in(32'b0),
         .EX_store_data_in(32'b0),
         .EX_WR_in(5'b0),
@@ -447,7 +402,6 @@ module riscv(
         .EX_RFWrite_in(1'b0),
         .EX_DMCtrl_in(`DMCtrl_RD),
         .out_data(RD2_r),
-        .A_PC_out(),
         .A_PCA4_out(),
         .A_rs1_out(),
         .A_valid_out(),
@@ -456,16 +410,11 @@ module riscv(
         .A_ALUSrcA_out(),
         .B_Imm32_out(idex_Imm32),
         .B_Offset_out(idex_Offset),
-        .B_Offset20_out(idex_Offset20),
-        .B_opcode_out(idex_opcode),
-        .B_Funct3_out(idex_Funct3),
         .B_rs2_out(idex_rs2),
         .B_WR_out(idex_WR),
         .B_ALUSrcB_out(idex_ALUSrcB),
-        .B_NPCOp_out(idex_NPCOp),
         .B_WDSel_out(idex_WDSel),
         .B_ALUOp_out(idex_ALUOp),
-        .B_ALUCtrl_out(idex_ALUCtrl),
         .EX_PCA4_out(),
         .EX_store_data_out(),
         .EX_WR_out(),
@@ -497,7 +446,6 @@ module riscv(
         .A(A),
         .B(B),
         .ALUOp(ALUOp),
-        .ALUCtrl(ALUCtrl),
         .zero(zero),
         .ALU_result(ALU_result),
         .Addr_result(Addr_result)
@@ -505,11 +453,11 @@ module riscv(
 
     Flopr U_ALUOut(
         .clk(clk),
-        .rst(rst),
+        .rst(rst_sync),
         .in_data(ALU_result),
         .PipeFlush(1'b0),
         .PipeEn(exmem_pipe_en),
-        .A_PC_in(32'b0),
+        .PayloadValidIn(idex_valid),
         .A_PCA4_in(32'b0),
         .A_rs1_in(5'b0),
         .A_valid_in(1'b0),
@@ -518,16 +466,11 @@ module riscv(
         .A_ALUSrcA_in(`ALUSrcA_A),
         .B_Imm32_in(32'b0),
         .B_Offset_in(12'b0),
-        .B_Offset20_in(20'b0),
-        .B_opcode_in(7'b0),
-        .B_Funct3_in(3'b0),
         .B_rs2_in(5'b0),
         .B_WR_in(5'b0),
         .B_ALUSrcB_in(`ALUSrcB_B),
-        .B_NPCOp_in(`NPC_PC),
         .B_WDSel_in(`WDSel_FromALU),
         .B_ALUOp_in(`ALUOp_ADD),
-        .B_ALUCtrl_in(`ALUCtrl_ADD),
         .EX_PCA4_in(idex_PCA4),
         .EX_store_data_in(StoreData_ex),
         .EX_WR_in(idex_WR),
@@ -536,8 +479,6 @@ module riscv(
         .EX_RFWrite_in(idex_RFWrite),
         .EX_DMCtrl_in(idex_DMCtrl),
         .out_data(ALU_result_r),
-        .out_data_dup(ALU_result_dm_r),
-        .A_PC_out(),
         .A_PCA4_out(),
         .A_rs1_out(),
         .A_valid_out(),
@@ -546,18 +487,13 @@ module riscv(
         .A_ALUSrcA_out(),
         .B_Imm32_out(),
         .B_Offset_out(),
-        .B_Offset20_out(),
-        .B_opcode_out(),
-        .B_Funct3_out(),
         .B_rs2_out(),
         .B_WR_out(),
         .B_ALUSrcB_out(),
-        .B_NPCOp_out(),
         .B_WDSel_out(),
         .B_ALUOp_out(),
-        .B_ALUCtrl_out(),
         .EX_PCA4_out(exmem_PCA4),
-        .EX_store_data_out(exmem_store_data),
+        .EX_store_data_out(),
         .EX_WR_out(exmem_WR),
         .EX_WDSel_out(exmem_WDSel),
         .EX_valid_out(exmem_valid),
@@ -566,7 +502,7 @@ module riscv(
     );
 
     DM U_DM(
-        .Addr(ALU_result_dm_r[11:2]),
+        .Addr(ALU_result_r[11:2]),
         .ExAddr(Addr_result[11:2]),
         .ExPipeValid(idex_valid),
         .ExPipeEn(exmem_pipe_en),
@@ -577,14 +513,14 @@ module riscv(
         .clk(clk),
         .DMCtrl(DMCtrl),
         .RD(RD),
-        .rst(rst),
-        .PipeWD(exmem_store_data),
+        .rst(rst_sync),
+        .PipeWD(32'b0),
         .PipeValid(exmem_valid),
         .PipeRFWrite(exmem_RFWrite),
         .PipeWR(exmem_WR),
         .PipeWDSel(exmem_WDSel),
         .PipePCA4(exmem_PCA4),
-        .PipeALUResult(ALU_result_dm_r),
+        .PipeALUResult(ALU_result_r),
         .memwb_valid(memwb_valid),
         .memwb_RFWrite(memwb_RFWrite),
         .memwb_WR(memwb_WR),
@@ -612,10 +548,8 @@ module ControlUnit(
     input idex_RFWrite_in,
     input idex_ALUSrcA_in,
     input [1:0] idex_ALUSrcB_in,
-    input [1:0] idex_NPCOp_in,
     input [1:0] idex_WDSel_in,
     input [3:0] idex_ALUOp_in,
-    input [8:0] idex_ALUCtrl_in,
     input [4:0] idex_rs1_in,
     input [4:0] idex_rs2_in,
     input [4:0] idex_WR_in,
@@ -638,10 +572,8 @@ module ControlUnit(
     output reg Dec_DMCtrl,
     output reg Dec_ALUSrcA,
     output reg [1:0] Dec_ALUSrcB,
-    output reg [1:0] Dec_NPCOp,
     output reg [1:0] Dec_WDSel,
     output reg [3:0] Dec_ALUOp,
-    output reg [8:0] Dec_ALUCtrl,
     output reg PCWrite,
     output reg InsMemRW,
     output reg IRWrite,
@@ -654,14 +586,13 @@ module ControlUnit(
     output reg [1:0] NPCOp,
     output reg [1:0] WDSel,
     output reg [3:0] ALUOp,
-    output reg [8:0] ALUCtrl,
     output reg PipeFlushIDEX,
     output [31:0] ForwardValueA,
     output [31:0] ForwardValueB,
-    output reg [31:0] WBHoldValue,
     output reg BranchStall,
     output idex_pipe_en,
-    output exmem_pipe_en
+    output exmem_pipe_en,
+    output wire rst_sync
 );
     reg d_RFWrite;
     reg d_DMCtrl;
@@ -672,7 +603,6 @@ module ControlUnit(
     reg [1:0] d_NPCOp;
     reg [1:0] d_WDSel;
     reg [3:0] d_ALUOp;
-    reg [8:0] d_ALUCtrl;
     reg id_uses_rs1;
     reg id_uses_rs2;
     reg id_is_ctrl_flow;
@@ -682,11 +612,22 @@ module ControlUnit(
     reg branch_data_stall;
     reg stall;
     reg [31:0] exmem_forward_value;
+    reg [31:0] WBHoldValue;
     reg wb_hold_valid;
     reg wb_hold_RFWrite;
     reg [4:0] wb_hold_WR;
+    reg [1:0] rst_sr;
     wire wb_hold_en;
 
+    // External reset asserts asynchronously and deasserts synchronously.
+    always @(posedge clk or posedge rst) begin
+        if (rst)
+            rst_sr <= 2'b11;
+        else
+            rst_sr <= {rst_sr[0], 1'b0};
+    end
+
+    assign rst_sync = rst_sr[1];
     assign wb_hold_en = memwb_valid || wb_hold_valid;
 
     //门控时钟信号
@@ -694,15 +635,18 @@ module ControlUnit(
     assign exmem_pipe_en = idex_valid || exmem_valid;
 
 //综合WB阶段写入寄存器的信号打一拍，以解决时序路径过长的问题
-    always @(posedge clk or posedge rst) begin
-        if (rst) begin
+    always @(posedge clk or posedge rst_sync) begin
+        if (rst_sync) begin
             wb_hold_valid <= 1'b0;
-            wb_hold_RFWrite <= 1'b0;
-            wb_hold_WR <= 5'b0;
-            WBHoldValue <= 32'b0;
         end
         else if (wb_hold_en) begin
             wb_hold_valid <= memwb_valid;
+        end
+    end
+
+    // The forwarding payload is meaningful only while wb_hold_valid is set.
+    always @(posedge clk) begin
+        if (memwb_valid) begin
             wb_hold_RFWrite <= memwb_RFWrite_in;
             wb_hold_WR <= memwb_WR_in;
             WBHoldValue <= memwb_value_in;
@@ -721,7 +665,6 @@ module ControlUnit(
         d_NPCOp = `NPC_PC;
         d_WDSel = `WDSel_FromALU;
         d_ALUOp = `ALUOp_ADD;
-        d_ALUCtrl = `ALUCtrl_ADD;
 
         case (opcode)
             `INSTR_RTYPE_OP: begin
@@ -768,7 +711,7 @@ module ControlUnit(
             end
             `INSTR_BTYPE_OP: begin
                 d_NPCOp = `NPC_Offset12;
-                d_ALUOp = `ALUOp_BR;
+                d_ALUOp = `ALUOp_ADD;
             end
             `INSTR_JAL_OP: begin
                 d_RFWrite = 1'b1;
@@ -786,19 +729,6 @@ module ControlUnit(
             end
             default: begin
             end
-        endcase
-
-        case (d_ALUOp)
-            `ALUOp_ADD: d_ALUCtrl = `ALUCtrl_ADD;
-            `ALUOp_SUB: d_ALUCtrl = `ALUCtrl_SUB;
-            `ALUOp_AND: d_ALUCtrl = `ALUCtrl_AND;
-            `ALUOp_OR : d_ALUCtrl = `ALUCtrl_OR;
-            `ALUOp_XOR: d_ALUCtrl = `ALUCtrl_XOR;
-            `ALUOp_SRA: d_ALUCtrl = `ALUCtrl_SRA;
-            `ALUOp_SLL: d_ALUCtrl = `ALUCtrl_SLL;
-            `ALUOp_SRL: d_ALUCtrl = `ALUCtrl_SRL;
-            `ALUOp_BR : d_ALUCtrl = `ALUCtrl_BR;
-            default   : d_ALUCtrl = `ALUCtrl_ADD;
         endcase
 
         id_uses_rs1 = (opcode == `INSTR_RTYPE_OP) ||
@@ -849,22 +779,19 @@ module ControlUnit(
         Dec_DMCtrl = d_DMCtrl;
         Dec_ALUSrcA = d_ALUSrcA;
         Dec_ALUSrcB = d_ALUSrcB;
-        Dec_NPCOp = d_NPCOp;
         Dec_WDSel = d_WDSel;
         Dec_ALUOp = d_ALUOp;
-        Dec_ALUCtrl = d_ALUCtrl;
         RFWrite = memwb_valid && memwb_RFWrite_in;
         DMCtrl = exmem_valid && exmem_DMCtrl_in;
         ExtSel = d_ExtSel;
         ALUSrcA = idex_ALUSrcA_in;
         ALUSrcB = idex_ALUSrcB_in;
         RegSel = d_RegSel;
-        NPCOp = idex_NPCOp_in;
+        NPCOp = d_NPCOp;
         WDSel = memwb_valid ? memwb_WDSel_in : `WDSel_FromALU;
         ALUOp = idex_ALUOp_in;
-        ALUCtrl = idex_ALUCtrl_in;
         PipeFlushIDEX = stall || (PipeRedirect && !id_is_jump);
-        BranchStall = branch_data_stall;
+        BranchStall = branch_data_stall || exmem_load_use_stall;
         exmem_forward_value = (exmem_WDSel_in == `WDSel_FromPC) ? exmem_PCA4_in : exmem_ALU_in;
     end
 
@@ -900,11 +827,10 @@ endmodule
 
 
 
-module ALU(A, B, ALUOp, ALUCtrl, zero, ALU_result, Addr_result);
+module ALU(A, B, ALUOp, zero, ALU_result, Addr_result);
     input signed [31:0] A;
     input signed [31:0] B;
     input [3:0] ALUOp;
-    input [8:0] ALUCtrl;
     output zero;
     output reg signed [31:0] ALU_result;
     output [31:0] Addr_result;
@@ -913,16 +839,15 @@ module ALU(A, B, ALUOp, ALUCtrl, zero, ALU_result, Addr_result);
     assign Addr_result = A + B;
 
     always @(*) begin
-        case (1'b1)
-            ALUCtrl[0]: ALU_result = A + B;
-            ALUCtrl[1]: ALU_result = A - B;
-            ALUCtrl[2]: ALU_result = A & B;
-            ALUCtrl[3]: ALU_result = A | B;
-            ALUCtrl[4]: ALU_result = A ^ B;
-            ALUCtrl[5]: ALU_result = A >>> B[4:0];
-            ALUCtrl[6]: ALU_result = A << B[4:0];
-            ALUCtrl[7]: ALU_result = A >> B[4:0];
-            ALUCtrl[8]: ALU_result = (A == B) ? 32'b0 : 32'b1;
+        case (ALUOp)
+            `ALUOp_ADD: ALU_result = A + B;
+            `ALUOp_SUB: ALU_result = A - B;
+            `ALUOp_AND: ALU_result = A & B;
+            `ALUOp_OR : ALU_result = A | B;
+            `ALUOp_XOR: ALU_result = A ^ B;
+            `ALUOp_SRA: ALU_result = A >>> B[4:0];
+            `ALUOp_SLL: ALU_result = A << B[4:0];
+            `ALUOp_SRL: ALU_result = $unsigned(A) >> B[4:0];
             default:    ALU_result = 32'b0;
         endcase
     end
@@ -996,25 +921,23 @@ module DM(
 
     assign ex_mem_req = ExPipeValid && ExPipeEn &&
                         (ExDMCtrl || (ExWDSel == `WDSel_FromMEM));
-    assign write_en = !rst && ExPipeValid && ExPipeEn && ExDMCtrl;
+    assign write_en = ExPipeValid && ExPipeEn && ExDMCtrl;
     assign sram_addr = ex_mem_req ? {1'b0, ExAddr} : {1'b0, Addr};
     assign sram_d = {32'b0, ExPipeWD};
     assign sram_bweb = write_en ? 64'hffff_ffff_0000_0000 : 64'hffff_ffff_ffff_ffff;
     assign sram_tsel = 2'b01;
     assign RD = memwb_mem_data;
 
+    // MEM/WB valid state controls whether the retained payload is meaningful.
     always @(posedge clk or posedge rst) begin
-        if (rst) begin
+        if (rst)
             memwb_valid <= 1'b0;
-            memwb_RFWrite <= 1'b0;
-            memwb_WR <= 5'b0;
-            memwb_WDSel <= `WDSel_FromALU;
-            memwb_PCA4 <= 32'b0;
-            memwb_ALU_result <= 32'b0;
-            memwb_mem_data <= 32'b0;
-        end
-        else begin
+        else
             memwb_valid <= PipeValid;
+    end
+
+    always @(posedge clk) begin
+        if (PipeValid) begin
             memwb_RFWrite <= PipeRFWrite;
             memwb_WR <= PipeWR;
             memwb_WDSel <= PipeWDSel;
@@ -1024,9 +947,9 @@ module DM(
         end
     end
 
-    TS1N65LPLL2048X64M8 U_DM_SRAM(
+     TS1N65LPLL2048X64M8 memory(
         .CLK(clk),
-        .CEB(1'b0),
+        .CEB(~ex_mem_req),
         .WEB(~write_en),
         .A(sram_addr),
         .D(sram_d),
@@ -1059,7 +982,7 @@ module Flopr(
     input [31:0] in_data,
     input PipeFlush,
     input PipeEn,
-    input [31:0] A_PC_in,
+    input PayloadValidIn,
     input [31:0] A_PCA4_in,
     input [4:0] A_rs1_in,
     input A_valid_in,
@@ -1068,16 +991,11 @@ module Flopr(
     input A_ALUSrcA_in,
     input [31:0] B_Imm32_in,
     input [11:0] B_Offset_in,
-    input [20:1] B_Offset20_in,
-    input [6:0] B_opcode_in,
-    input [2:0] B_Funct3_in,
     input [4:0] B_rs2_in,
     input [4:0] B_WR_in,
     input [1:0] B_ALUSrcB_in,
-    input [1:0] B_NPCOp_in,
     input [1:0] B_WDSel_in,
     input [3:0] B_ALUOp_in,
-    input [8:0] B_ALUCtrl_in,
     input [31:0] EX_PCA4_in,
     input [31:0] EX_store_data_in,
     input [4:0] EX_WR_in,
@@ -1086,8 +1004,6 @@ module Flopr(
     input EX_RFWrite_in,
     input EX_DMCtrl_in,
     output reg [31:0] out_data,
-    output reg [31:0] out_data_dup,
-    output reg [31:0] A_PC_out,
     output reg [31:0] A_PCA4_out,
     output reg [4:0] A_rs1_out,
     output reg A_valid_out,
@@ -1096,16 +1012,11 @@ module Flopr(
     output reg A_ALUSrcA_out,
     output reg [31:0] B_Imm32_out,
     output reg [11:0] B_Offset_out,
-    output reg [20:1] B_Offset20_out,
-    output reg [6:0] B_opcode_out,
-    output reg [2:0] B_Funct3_out,
     output reg [4:0] B_rs2_out,
     output reg [4:0] B_WR_out,
     output reg [1:0] B_ALUSrcB_out,
-    output reg [1:0] B_NPCOp_out,
     output reg [1:0] B_WDSel_out,
     output reg [3:0] B_ALUOp_out,
-    output reg [8:0] B_ALUCtrl_out,
     output reg [31:0] EX_PCA4_out,
     output reg [31:0] EX_store_data_out,
     output reg [4:0] EX_WR_out,
@@ -1114,74 +1025,45 @@ module Flopr(
     output reg EX_RFWrite_out,
     output reg EX_DMCtrl_out
 );
+    // Valid state controls reset, flush, and bubble propagation.
     always @(posedge clk or posedge rst) begin
         if (rst) begin
-              out_data <= 32'b0;
-            out_data_dup <= 32'b0;
-
-            A_PC_out <= 32'b0;
-            A_PCA4_out <= 32'b0;
-            A_rs1_out <= 5'b0;
             A_valid_out <= 1'b0;
-            A_RFWrite_out <= 1'b0;
-            A_DMCtrl_out <= `DMCtrl_RD;
-            A_ALUSrcA_out <= `ALUSrcA_A;
-
-            B_Imm32_out <= 32'b0;
-            B_Offset_out <= 12'b0;
-            B_Offset20_out <= 20'b0;
-            B_opcode_out <= 7'b0;
-            B_Funct3_out <= 3'b0;
-            B_rs2_out <= 5'b0;
-            B_WR_out <= 5'b0;
-            B_ALUSrcB_out <= `ALUSrcB_B;
-            B_NPCOp_out <= `NPC_PC;
-            B_WDSel_out <= `WDSel_FromALU;
-            B_ALUOp_out <= `ALUOp_ADD;
-            B_ALUCtrl_out <= `ALUCtrl_ADD;
-
-            EX_PCA4_out <= 32'b0;
-            EX_store_data_out <= 32'b0;
-            EX_WR_out <= 5'b0;
-            EX_WDSel_out <= `WDSel_FromALU;
             EX_valid_out <= 1'b0;
-            EX_RFWrite_out <= 1'b0;
-            EX_DMCtrl_out <= `DMCtrl_RD;
         end
         else if (PipeFlush) begin
             A_valid_out <= 1'b0;
             EX_valid_out <= 1'b0;
         end
         else if (PipeEn) begin
-            out_data <= in_data;
-            out_data_dup <= in_data;
+            A_valid_out <= A_valid_in;
+            EX_valid_out <= EX_valid_in;
+        end
+    end
 
-            A_PC_out <= A_PC_in;
+    // Payload has no reset and changes only when a real pipeline entry arrives.
+    always @(posedge clk) begin
+        if (!PipeFlush && PipeEn && PayloadValidIn) begin
+            out_data <= in_data;
+
             A_PCA4_out <= A_PCA4_in;
             A_rs1_out <= A_rs1_in;
-            A_valid_out <= A_valid_in;
             A_RFWrite_out <= A_RFWrite_in;
             A_DMCtrl_out <= A_DMCtrl_in;
             A_ALUSrcA_out <= A_ALUSrcA_in;
 
             B_Imm32_out <= B_Imm32_in;
             B_Offset_out <= B_Offset_in;
-            B_Offset20_out <= B_Offset20_in;
-            B_opcode_out <= B_opcode_in;
-            B_Funct3_out <= B_Funct3_in;
             B_rs2_out <= B_rs2_in;
             B_WR_out <= B_WR_in;
             B_ALUSrcB_out <= B_ALUSrcB_in;
-            B_NPCOp_out <= B_NPCOp_in;
             B_WDSel_out <= B_WDSel_in;
             B_ALUOp_out <= B_ALUOp_in;
-            B_ALUCtrl_out <= B_ALUCtrl_in;
 
             EX_PCA4_out <= EX_PCA4_in;
             EX_store_data_out <= EX_store_data_in;
             EX_WR_out <= EX_WR_in;
             EX_WDSel_out <= EX_WDSel_in;
-            EX_valid_out <= EX_valid_in;
             EX_RFWrite_out <= EX_RFWrite_in;
             EX_DMCtrl_out <= EX_DMCtrl_in;
         end
@@ -1201,6 +1083,7 @@ module IM(
     localparam [31:0] PIPELINE_NOP = 32'h0000_0013;
 
     wire read_en;
+    wire sram_req;
     wire [63:0] sram_q;
     wire [63:0] sram_d;
     wire [63:0] sram_bweb;
@@ -1210,7 +1093,8 @@ module IM(
     reg hold_valid;
     reg [31:0] hold_ins;
 
-    assign read_en = !rst && InsMemRW && PCWrite;
+    assign read_en = InsMemRW && PCWrite; //删掉rst
+    assign sram_req = InsMemRW && PCWrite;
     assign sram_d = 64'b0;
     assign sram_bweb = 64'hffff_ffff_ffff_ffff;
     assign sram_addr = {1'b0, addr};
@@ -1236,9 +1120,9 @@ module IM(
         end
     end
 
-    TS1N65LPLL2048X64M8 U_IM_SRAM(
+     TS1N65LPLL2048X64M8 memory(
         .CLK(clk),
-        .CEB(1'b0),
+        .CEB(~sram_req),
         .WEB(1'b1),
         .A(sram_addr),
         .D(sram_d),
@@ -1257,16 +1141,7 @@ module IR(
     input rst,
     input IRWrite,
     input PipeFlush,
-    output reg [31:0] out_ins,
-    output [6:0] opcode,
-    output [2:0] Funct3,
-    output [6:0] Funct7,
-    output [4:0] rs1,
-    output [4:0] rs2,
-    output [4:0] rd,
-    output [11:0] Imm12,
-    output [20:1] Offset20,
-    output [11:0] Offset
+    output reg [31:0] out_ins
 );
 
 
@@ -1281,18 +1156,6 @@ module IR(
             out_ins <= in_ins;
         end
     end
-
-    assign opcode   = out_ins[6:0];
-    assign Funct3   = out_ins[14:12];
-    assign Funct7   = out_ins[31:25];
-    assign rs1      = out_ins[19:15];
-    assign rs2      = out_ins[24:20];
-    assign rd       = out_ins[11:7];
-    assign Imm12    = out_ins[31:20];
-    assign Offset20 = {out_ins[31], out_ins[19:12], out_ins[20], out_ins[30:21]};
-    assign Offset   = (opcode == `INSTR_BTYPE_OP) ? {out_ins[31], out_ins[7], out_ins[30:25], out_ins[11:8]} :
-                      (opcode == `INSTR_SW_OP)    ? {out_ins[31:25], out_ins[11:7]} :
-                                                     Imm12;
 endmodule
 
 
@@ -1411,18 +1274,6 @@ module NPC(
     input [31:0] PC,
     output reg [31:0] PCA4,
     output reg [31:0] NPC,
-    input zero,
-    input [31:0] idex_PC,
-    input [31:0] idex_PCA4,
-    input [11:0] idex_Offset,
-    input [20:1] idex_Offset20,
-    input [31:0] idex_Imm32,
-    input [6:0] idex_opcode,
-    input [2:0] idex_Funct3,
-    input idex_valid,
-    input [31:0] rs_ex,
-    input [31:0] if_PC,
-    input [31:0] if_inst,
     input [31:0] id_PC,
     input [31:0] id_PCA4,
     input [11:0] id_Offset,
@@ -1549,19 +1400,14 @@ module PC(
     output reg [31:0] ifid_PC,
     output reg [31:0] ifid_PCA4,
     output reg ifid_valid,
-    output reg ifid_predict_taken,
-    output [31:0] if_req_pc
+    output reg ifid_predict_taken
 );
-    reg [31:0] req_pc;
     reg req_valid;
-
-    assign if_req_pc = req_pc;
 
     always @(posedge clk or posedge rst) begin
         if (rst) begin
             PC <= 32'hffff_fffc;
-            req_pc <= 32'b0;
-            req_valid <= 1'b1;
+            req_valid <= 1'b0;
             ifid_PC <= 32'b0;
             ifid_PCA4 <= 32'b0;
             ifid_valid <= 1'b0;
@@ -1573,15 +1419,14 @@ module PC(
                 ifid_predict_taken <= 1'b0;
             end
             else if (PCWrite) begin
-                ifid_PC <= req_pc;
-                ifid_PCA4 <= req_pc + 32'd4;
+                ifid_PC <= PC;
+                ifid_PCA4 <= PC + 32'd4;
                 ifid_valid <= req_valid;
                 ifid_predict_taken <= PredictTaken;
             end
 
             if (PCWrite) begin
                 PC <= NPC;
-                req_pc <= NPC;
                 req_valid <= 1'b1;
             end
         end
