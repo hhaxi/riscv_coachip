@@ -34,8 +34,19 @@ module riscv_set10_fullmix_test;
         dut.U_IM.memory[16] = rv_b(13'd8,    5'd4,  5'd3, `INSTR_BNE_FUNCT);
         dut.U_IM.memory[17] = rv_i(12'd77,   5'd0, `INSTR_ADDI_FUNCT, 5'd15, `INSTR_ITYPE_OP);
         dut.U_IM.memory[18] = rv_i(12'd55,   5'd0, `INSTR_ADDI_FUNCT, 5'd16, `INSTR_ITYPE_OP);
+        dut.U_IM.memory[19] = rv_i(12'd8,    5'd0, 3'b010, 5'd17, `INSTR_LW_OP);
+        dut.U_IM.memory[20] = rv_r(7'b0000000, 5'd1,  5'd17, 3'b000, 5'd18);
+        dut.U_IM.memory[21] = rv_s(12'd12,   5'd18, 5'd0, 3'b010);
+        dut.U_IM.memory[22] = rv_i(12'd12,   5'd0, 3'b010, 5'd21, `INSTR_LW_OP);
+        dut.U_IM.memory[23] = rv_r(7'b0000000, 5'd18, 5'd21, 3'b000, 5'd22);
+        dut.U_IM.memory[24] = rv_i(12'd3,    5'd0, `INSTR_ADDI_FUNCT, 5'd19, `INSTR_ITYPE_OP);
+        dut.U_IM.memory[25] = rv_i(12'd0,    5'd0, `INSTR_ADDI_FUNCT, 5'd20, `INSTR_ITYPE_OP);
+        dut.U_IM.memory[26] = rv_r(7'b0000000, 5'd1,  5'd20, 3'b000, 5'd20);
+        dut.U_IM.memory[27] = rv_i(12'hfff,  5'd19, `INSTR_ADDI_FUNCT, 5'd19, `INSTR_ITYPE_OP);
+        dut.U_IM.memory[28] = rv_b(13'h1ff8, 5'd0,  5'd19, `INSTR_BNE_FUNCT);
+        dut.U_IM.memory[29] = rv_r(7'b0000000, 5'd22, 5'd20, 3'b000, 5'd23);
 
-        run_cycles(160);
+        run_cycles(70);
 
         check_reg(1,  32'd7);
         check_reg(2,  32'd12);
@@ -53,7 +64,15 @@ module riscv_set10_fullmix_test;
         check_reg(14, 32'd0);
         check_reg(15, 32'd0);
         check_reg(16, 32'd55);
+        check_reg(17, 32'd28);
+        check_reg(18, 32'd35);
+        check_reg(19, 32'd0);
+        check_reg(20, 32'd21);
+        check_reg(21, 32'd35);
+        check_reg(22, 32'd70);
+        check_reg(23, 32'd91);
         check_mem(2,  32'd28);
+        check_mem(3,  32'd35);
 
         if (fail) begin
             $display("SET10 FULLMIX FAILED");
